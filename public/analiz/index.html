@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEKNOFEST Mühendislik Standartları ve Açık Kaynak El Kitabı</title>
+    <meta name="description" content="TEKNOFEST takımları için 2026 raporlama rubrikleri, TensorRT ölçümleri, ROS 2 simülasyon mimarileri, TİKA mekanik standartları, HackMasters CTF desenleri, 59 açık kaynak depo ve sezonluk yol haritası.">
+    <meta property="og:title" content="TEKNOFEST Mühendislik Standartları ve Açık Kaynak El Kitabı">
+    <meta property="og:description" content="Dereceye giren öğrenci takımlarının paylaştığı açık kaynak depolar, raporlama rubrikleri, Edge AI ölçümleri ve alan bazlı mühendislik standartları.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M8 11h16v3H17.5v10h-3V14H8v-3z' fill='%2393C5FD'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+                    },
+                    colors: {
+                        navy: '#0F172A',
+                        brandBlue: '#1D4ED8',
+                        brandTeal: '#0F766E',
+                        brandRose: '#BE123C',
+                        brandAmber: '#B45309'
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./data.js" defer></script>
+    <script src="./app.js" defer></script>
+</head>
+<body class="selection:bg-blue-700 selection:text-white">
+
+    <!-- Kulüp sitesine dönüş çubuğu -->
+    <div class="bg-slate-950 text-slate-300 text-xs no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+            <a href="../" class="inline-flex items-center gap-1.5 hover:text-white transition">← Panele dön</a>
+            <span class="font-mono uppercase tracking-wider text-slate-500">Analiz</span>
+        </div>
+    </div>
+
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- HERO -->
+    <header class="hero-surface text-white pt-14 pb-24 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap items-center gap-2.5 mb-6">
+                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-slate-800/90 text-blue-200 border border-slate-700">
+                    Açık Kaynak Mühendislik El Kitabı
+                </span>
+                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-medium bg-slate-800/60 text-slate-300 border border-slate-700/80">
+                    2026 Şartname &amp; Saha Verileri
+                </span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-tight leading-[1.12] max-w-4xl">
+                TEKNOFEST Mühendislik Standartları ve <span class="text-blue-300">Açık Kaynak El Kitabı</span>
+            </h1>
+            <p class="mt-5 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
+                Dereceye giren öğrenci takımlarının, üniversite kulüplerinin ve mühendislerin dört ana kanalda (GitHub depoları, geçmiş yıl raporları, mühendislik blogları ve CTF çözüm arşivleri) paylaştığı birikimin tek çatı altında doğrulanmış veri görselleştirmesi ve uygulama rehberi.
+            </p>
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#ekosistem" data-go="ekosistem" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition">
+                    Modülleri Keşfet
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </a>
+                <a href="#puanlama" data-go="puanlama" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-sm font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Puanlama &amp; Kazanan Teknikler
+                </a>
+                <a href="#katalog" data-go="katalog" data-target="repo-library-block" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-sm font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                    Depo Kütüphanesi (59)
+                </a>
+                <a href="#plan" data-go="plan" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Sezon Planı
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- YAPIŞKAN NAVİGASYON (10 Kısa Sekme — 980px'te Sıfır Taşma) -->
+    <nav aria-label="Bölümler" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-start lg:justify-between gap-0.5 xl:gap-1 py-2 overflow-x-auto no-scrollbar text-[11px] xl:text-xs font-semibold">
+                <a href="#ana-sayfa" data-view-link="ana-sayfa" class="nav-link active whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Ana Sayfa</a>
+                <a href="#ekosistem" data-view-link="ekosistem" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Ekosistem</a>
+                <a href="#yapay-zeka" data-view-link="yapay-zeka" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Yapay Zeka</a>
+                <a href="#goruntu-isleme" data-view-link="goruntu-isleme" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Görüntü &amp; Edge</a>
+                <a href="#robotik" data-view-link="robotik" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Robotik</a>
+                <a href="#tarim" data-view-link="tarim" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Tarım</a>
+                <a href="#siber" data-view-link="siber" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Siber</a>
+                <a href="#katalog" data-view-link="katalog" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Katalog</a>
+                <a href="#plan" data-view-link="plan" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Sezon Planı</a>
+                <a href="#puanlama" data-view-link="puanlama" class="nav-link whitespace-nowrap px-2 xl:px-3 py-1.5 rounded-md">Puanlama</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- ================================================================ -->
+        <!-- ANA SAYFA (Sade Dizin ve Tıklanabilir Yönlendirme Portalı)       -->
+        <!-- ================================================================ -->
+        <section id="view-ana-sayfa" data-view="ana-sayfa" class="view-panel space-y-12">
+
+            <!-- 6 Genel Özet KPI Kartı (Tamamı Tıklanabilir) -->
+            <div aria-label="Özet Göstergeler" class="-mt-16 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <a href="#katalog" data-go="katalog" class="panel card-action p-5 border-t-2 border-t-brandBlue no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Kapsanan Yarışma Alanı</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">34 Kategori</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">12 temel alanda ayrıntılı teknik dosya ve 22 ek kategoride mühendislik çerçevesi.</p>
+                </a>
+                <a href="#katalog" data-go="katalog" data-target="repo-library-block" class="panel card-action p-5 border-t-2 border-t-slate-700 no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Açık Kaynak Kütüphanesi</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">59 Kaynak</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">Doğrulanmış GitHub kod depoları, simülasyon kılavuzları ve geçmiş yıl raporları.</p>
+                </a>
+                <a href="#ekosistem" data-go="ekosistem" data-target="rubric-block" class="panel card-action p-5 border-t-2 border-t-brandTeal no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">İlk Rapor Teslim Süresi</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">25–53 Gün</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">2026 yazılım kategorilerinde başvuru kapanışı ile ilk rapor teslimi arasındaki süre.</p>
+                </a>
+                <a href="#ekosistem" data-go="ekosistem" data-target="rules-block" class="panel card-action p-5 border-t-2 border-t-brandRose no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">İtiraz ve Etik Kuralları</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">15 Puan / 2+ Yıl</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">Baraja 15 puana kadar yakın takımlara itiraz hakkı; intihal tespitinde en az 2 yıl men.</p>
+                </a>
+                <a href="#ekosistem" data-go="ekosistem" data-target="licenses-block" class="panel card-action p-5 border-t-2 border-t-brandBlue no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Ücretsiz Yazılım Lisansları</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">9 Mühendislik Aracı</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">CAD, CFD/FEA simülasyon, PCB tasarımı ve bulut platformları için öğrenci sponsorlukları.</p>
+                </a>
+                <a href="#plan" data-go="plan" class="panel card-action p-5 border-t-2 border-t-brandAmber no-underline">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Sezonluk Uygulama Takvimi</span>
+                        <span class="card-arrow text-slate-400 text-sm" aria-hidden="true">→</span>
+                    </div>
+                    <div class="mt-1 font-display text-2xl font-bold text-navy tabular-nums">12 Ay / 7 Aşama</div>
+                    <p class="mt-1 text-xs text-slate-500 leading-snug">Ekim'den Eylül'e şartname analizi, prototipleme, simülasyon, saha testi ve final.</p>
+                </a>
+            </div>
+
+            <!-- 9 Teknik Modül Dizin Kartları -->
+            <div class="space-y-5">
+                <div>
+                    <span class="section-kicker">İçerik Dizini</span>
+                    <h2 class="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Teknik Modüller ve Rehber Bölümleri</h2>
+                    <p class="mt-1.5 text-sm text-slate-600 max-w-3xl">Ayrıntılı teknik şemalar, tablolar, grafikler ve formüller sade bir okuma deneyimi için ilgili alt sayfalarda toplanmıştır. İncelemek istediğiniz modüle tıklayabilirsiniz.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <a href="#ekosistem" data-go="ekosistem" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandBlue">MODÜL 01</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Raporlama, Ekosistem ve Lisanslar</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">2026 ilk rapor puan ağırlıkları, dört temel şartname kuralı, sponsorluk ölçekleri, jüri sunum yapısı ve 9 ücretsiz mühendislik yazılımı.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandBlue">
+                            <span>3 Grafik · 9 Lisans</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#yapay-zeka" data-go="yapay-zeka" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandBlue">MODÜL 02</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Yapay Zeka, Sağlık ve Dil Ajanları</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">16-bit DICOM ön işleme hattı, genetik varyant dönüşümü, Türkçe NLP temelleri, 2026 ödül karşılaştırması ve üç özgün senaryo matrisi.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandBlue">
+                            <span>2 Grafik · 3 Senaryo</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#goruntu-isleme" data-go="goruntu-isleme" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandTeal">MODÜL 03</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Görüntü İşleme ve Edge AI</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">Eflatun veri seti, TensorRT ve FP32/FP16/INT8 kavram rehberi, Semruk mimari kıyası, Jetson ölçümleri ve Savaşan İHA takip döngüsü.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandTeal">
+                            <span>4 Grafik · Durum Makinesi</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#robotik" data-go="robotik" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandTeal">MODÜL 04</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Robotik, ROS 2 ve Donanım Güvenliği</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">Etkileşimli 5 katmanlı mimari, 6 robotik kategorisi standartları, İTÜ AUV Fossen modeli, saha arızaları ve 9 maddelik kontrol listesi.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandTeal">
+                            <span>Etkileşimli Mimari · 1 Grafik</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#tarim" data-go="tarim" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandTeal">MODÜL 05</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Tarım Teknolojileri ve TİKA</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">ASH Rover (%85 faydalı yük) ve İTÜ RAKE Bumble Bee mekanik/elektronik karşılaştırmaları ile 2025–2026 akıllı tarım teknolojileri.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandTeal">
+                            <span>2 Grafik · IoT &amp; TinyML</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#siber" data-go="siber" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandAmber">MODÜL 06</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Siber Güvenlik ve HackMasters</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">HackKaradeniz çözüm dağılımı, 1481 Legacy Stegsolve 5 aşamalı triyaj hattı, write-up teknik desenleri ve Türkçe siber güvenlik ekosistemi.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandAmber">
+                            <span>2 Grafik · Kulüp Arşivi</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#katalog" data-go="katalog" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-slate-600">MODÜL 07</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Alan Dosyaları ve Depo Kütüphanesi</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">12 temel alanın sekmeli teknik dosyaları, aranabilir 59 doğrulanmış açık kaynak depo ve diğer 22 yarışma alanının mühendislik özeti.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700">
+                            <span>12 Dosya · 59 Depo</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#plan" data-go="plan" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandRose">MODÜL 08</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Sezonluk Plan ve Kaynakça</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">Ekim'den Eylül'e 12 aylık Gantt şeması, 7 aşamalı uygulama takvimi, dönem sonu çıktıları ve seçilmiş 28 doğrulanmış kaynak bağlantısı.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandRose">
+                            <span>Gantt · 28 Kaynak</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                    <a href="#puanlama" data-go="puanlama" class="panel card-action p-5 flex flex-col justify-between no-underline">
+                        <div>
+                            <div class="font-mono text-[11px] font-semibold text-brandBlue">MODÜL 09</div>
+                            <h3 class="mt-1.5 font-display text-base font-bold text-navy">Puanlama Sistemleri ve Kazanan Teknikler</h3>
+                            <p class="mt-2 text-xs text-slate-600 leading-relaxed">12 yarışma alanının 2021–2026 değerlendirme aşamaları, final puan ağırlıkları, ceza kuralları, 316 derece kaydı ve 12×12 kazanan teknik ısı haritası.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brandBlue">
+                            <span>12×12 Isı Haritası · 2 Grafik</span>
+                            <span class="card-arrow" aria-hidden="true">Modülü Aç →</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 12 Yarışma Alanı Hızlı Erişim -->
+            <div class="panel p-6">
+                <div class="mb-4">
+                    <h2 class="font-display text-lg font-bold text-navy">12 Temel Yarışma Alanına Hızlı Erişim</h2>
+                    <p class="mt-1 text-xs text-slate-500">İlgilendiğiniz alanı seçtiğinizde Katalog modülü açılarak doğrudan ilgili teknik dosya görüntülenir.</p>
+                </div>
+                <div id="home-quick-domains" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+            </div>
+
+            <!-- 5 Aşamalı Değerlendirme Özeti (Tıklanabilir) -->
+            <div class="panel p-6">
+                <div class="mb-4">
+                    <h2 class="font-display text-lg font-bold text-navy">Genel Yarışma Değerlendirme Süreci</h2>
+                    <p class="mt-1 text-xs text-slate-500">Ön kayıttan finale kadar temel aşamalar. İlgili ayrıntılara ulaşmak için herhangi bir aşamaya tıklayabilirsiniz.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <a href="#ekosistem" data-go="ekosistem" class="panel-subtle card-action p-4 no-underline">
+                        <div class="font-mono text-xs font-semibold text-brandBlue">01</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Başvuru</div>
+                        <p class="mt-1 text-xs text-slate-500">Ön kayıt aşamasıdır; eleme uygulanmaz.</p>
+                    </a>
+                    <a href="#ekosistem" data-go="ekosistem" data-target="rubric-block" class="panel-subtle card-action p-4 no-underline">
+                        <div class="font-mono text-xs font-semibold text-brandBlue">02</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">İlk Rapor</div>
+                        <p class="mt-1 text-xs text-slate-500">ÖTR/PSR/ÖDR puanlama ölçütlerini incele →</p>
+                    </a>
+                    <a href="#ekosistem" data-go="ekosistem" data-target="rules-block" class="panel-subtle card-action p-4 no-underline">
+                        <div class="font-mono text-xs font-semibold text-brandTeal">03</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Kanıt Raporu</div>
+                        <p class="mt-1 text-xs text-slate-500">KTR/PDR ve rapor kurallarını incele →</p>
+                    </a>
+                    <a href="#robotik" data-go="robotik" data-target="checklist-block" class="panel-subtle card-action p-4 no-underline">
+                        <div class="font-mono text-xs font-semibold text-brandTeal">04</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Test Kanıtı</div>
+                        <p class="mt-1 text-xs text-slate-500">Saha doğrulama ve kontrol listesini aç →</p>
+                    </a>
+                    <a href="#plan" data-go="plan" class="p-4 rounded-lg bg-navy text-white border border-slate-800 card-action no-underline">
+                        <div class="font-mono text-xs font-semibold text-blue-300">05</div>
+                        <div class="mt-1 font-semibold text-sm">Final</div>
+                        <p class="mt-1 text-xs text-slate-300">Sezonluk final hazırlık planını aç →</p>
+                    </a>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 01: EKOSİSTEM, RAPORLAMA, LİSANSLAR VE SPONSORLUK          -->
+        <!-- ================================================================ -->
+        <section id="ekosistem" data-view="ekosistem" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 01 · Ekosistem</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 01 · Genel Ekosistem</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Raporlama Mimarisi, Takım Organizasyonu, Lisanslar ve Sponsorluk</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    İlk eleme sahada değil, başvurudan yalnızca birkaç hafta sonra teslim edilen PDF raporunda gerçekleşir. Bu bölüm 2026 ilk rapor puan ağırlıklarını, dört kritik kural uyumu noktasını, ücretsiz öğrenci lisanslarını ve kurumsal sponsorluk standartlarını bir araya getirir.
+                </p>
+            </div>
+
+            <!-- 5 Aşamalı Eleme Süreci -->
+            <div class="panel p-6">
+                <div class="mb-4">
+                    <h3 class="font-display text-base font-bold text-navy">Yarışma Eleme Süreci (Ön Kayıttan Finale)</h3>
+                    <p class="mt-1 text-xs text-slate-500">Takımların değerlendirildiği beş ardışık aşama ve her aşamadan beklenen temel çıktı.</p>
+                </div>
+                <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <li class="panel-subtle p-4">
+                        <div class="font-mono text-xs font-semibold text-brandBlue">01</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Başvuru</div>
+                        <p class="mt-1 text-xs text-slate-600">Yarışmaya ön kayıt aşamasıdır; eleme uygulanmaz.</p>
+                    </li>
+                    <li class="panel-subtle p-4">
+                        <div class="font-mono text-xs font-semibold text-brandBlue">02</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">İlk Rapor (ÖTR/PSR/ÖDR)</div>
+                        <p class="mt-1 text-xs text-slate-600">2026 sezonunda kapanıştan 25–53 gün sonra teslim edilir.</p>
+                    </li>
+                    <li class="panel-subtle p-4">
+                        <div class="font-mono text-xs font-semibold text-brandTeal">03</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Kanıt Raporu (KTR/PDR)</div>
+                        <p class="mt-1 text-xs text-slate-600">Planlanan tasarımın uygulanıp ölçüldüğünü gösteren kanıt raporu.</p>
+                    </li>
+                    <li class="panel-subtle p-4">
+                        <div class="font-mono text-xs font-semibold text-brandTeal">04</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Test Kanıtı ve Video</div>
+                        <p class="mt-1 text-xs text-slate-600">Simülasyon çıktıları, test videosu veya çalışan prototip doğrulaması.</p>
+                    </li>
+                    <li class="p-4 rounded-xl bg-navy text-white border border-slate-800">
+                        <div class="font-mono text-xs font-semibold text-blue-300">05</div>
+                        <div class="mt-1 font-semibold text-sm">Final Değerlendirmesi</div>
+                        <p class="mt-1 text-xs text-slate-300">Saha görevi icrası, teknik kontrol ve jüri mülakatı.</p>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 2026 İlk Rapor Rubrik Grafiği (PDF Sayfa 3) -->
+            <div id="rubric-block" class="panel p-6 scroll-mt-24">
+                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
+                    <div>
+                        <h3 id="rubric-title" class="font-display text-lg font-bold text-navy">Havacılıkta Yapay Zeka (ÖTR) — 100 Puan Dağılımı</h3>
+                        <p id="rubric-meta" class="mt-1 text-xs text-slate-500">Sayfa limiti: 6–15 sayfa · Final puan etkisi: %0 (yalnızca eleme) · Biçim: Arial 12pt / Arial Black · Bölüm sırası değiştirilemez</p>
+                    </div>
+                    <div id="rubric-tabs" class="flex flex-wrap gap-1.5 text-xs font-semibold no-print">
+                        <button type="button" data-rubric="havacilik" class="tab-btn active px-3 py-1.5 rounded-md">Havacılık YZ (ÖTR)</button>
+                        <button type="button" data-rubric="saglik" class="tab-btn px-3 py-1.5 rounded-md">Sağlık YZ (PSR)</button>
+                        <button type="button" data-rubric="fintech" class="tab-btn px-3 py-1.5 rounded-md">Finansal Tek. (ÖDR)</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="rubricChart" aria-label="2026 İlk Rapor Puan Ağırlıkları Grafiği"></canvas>
+                </div>
+                <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                    <span id="rubric-highlight" class="font-medium text-navy">İlk 2 ölçüt toplam 60 / 100 puan taşır (Sonuçlar + Algoritma ve mimari).</span>
+                    <span id="rubric-note" class="text-slate-500">İlk rapor penceresi 2026'da başvuru kapanışından 53 gün sonrasıdır.</span>
+                </div>
+            </div>
+
+            <!-- 4 Kritik Rapor Kuralı -->
+            <div id="rules-block" class="space-y-3 scroll-mt-24">
+                <div>
+                    <h3 class="font-display text-base font-bold text-navy">Değerlendirmede Esas Alınan Dört Temel Kural</h3>
+                    <p class="mt-1 text-xs text-slate-500">Raporların biçimsel ve etik uygunluğunu güvence altına alan zorunlu şartname ilkeleri.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="panel p-5">
+                        <div class="font-mono text-[11px] font-semibold text-brandRose uppercase tracking-wider">Kural 01</div>
+                        <h4 class="mt-1 font-display font-bold text-navy text-base">Sayfa ve Şablon Sınırları</h4>
+                        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                            Sağlıkta YZ (kapak ve içindekiler hariç maks. <strong>10 sf</strong>) ile Finansal Teknolojiler (kapak, içindekiler ve kaynakça hariç maks. <strong>5 sf</strong>) sınır aşımında değerlendirme dışı kalır veya düzen puanı sıfırlanır. Havacılıkta YZ kategorisinde bölüm sırası değiştirilemez.
+                        </p>
+                    </div>
+                    <div class="panel p-5">
+                        <div class="font-mono text-[11px] font-semibold text-brandBlue uppercase tracking-wider">Kural 02</div>
+                        <h4 class="mt-1 font-display font-bold text-navy text-base">ÖTR ve KTR/DTR Ayrımı</h4>
+                        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                            İkinci aşama raporu, ilk raporun genişletilmiş sürümü değildir. Prototip fotoğrafları, deneysel ölçüm tabloları, test günlüğü kayıtları ve ilk rapordan sonraki tasarım revizyonlarının teknik gerekçelerini içermelidir.
+                        </p>
+                    </div>
+                    <div class="panel p-5">
+                        <div class="font-mono text-[11px] font-semibold text-brandAmber uppercase tracking-wider">Kural 03</div>
+                        <h4 class="mt-1 font-display font-bold text-navy text-base">Alıntı, İntihal ve YZ Beyanı</h4>
+                        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                            Geçmiş rapor alıntılarında <code class="inline-code">(Yıl, Yarışma, Kategori, Takım)</code> formatı zorunludur. İntihal yaptırımı en az <strong>2 yıl men</strong> ve yasal süreçtir. Yapay zeka desteği yalnızca dil düzenlemesiyle sınırlandırılmalı ve gerektiğinde şeffafça beyan edilmelidir.
+                        </p>
+                    </div>
+                    <div class="panel p-5">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal uppercase tracking-wider">Kural 04</div>
+                        <h4 class="mt-1 font-display font-bold text-navy text-base">İtiraz Eşiği ve Kod Tutarlılığı</h4>
+                        <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+                            Geçme barajının en fazla <strong>15 puan</strong> altında kalan takımlar itiraz hakkına sahiptir (Finansal Teknolojiler'de 48 saat). Raporda sunulan algoritma ve sürümler, paylaşılan kaynak kod deposuyla birebir uyumlu olmalıdır.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Haftalık İlk Rapor Yazım Planı -->
+            <div class="panel p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy">4 Haftalık İlk Rapor Yazım Takvimi</h3>
+                        <p class="text-xs text-slate-500">re:make İzmir 2026 rehberinden uyarlanan düşük riskli teslim ritmi.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        Hedef: Son 2 gün yalnızca biçim kontrolü
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono font-semibold text-brandBlue">HAFTA 1</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">Şablon ve puanlama ölçütlerinin çıkarılması, bölüm sorumlularının atanması ve veri seti ya da mekanik kısıtların incelenmesi.</p>
+                    </div>
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono font-semibold text-brandTeal">HAFTA 2–3</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">Referans (baseline) modelin eğitilmesi veya ilk prototipin kurulması; sayısal ölçüm tabloları ile literatür taramasının oluşturulması.</p>
+                    </div>
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono font-semibold text-slate-700">HAFTA 4</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">Rapor metninin özgün ifadelerle tamamlanması, alıntıların uygun formatta gösterilmesi ve ekip içi çapraz teknik denetim.</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-navy text-white">
+                        <div class="font-mono font-semibold text-blue-300">SON 2 GÜN</div>
+                        <p class="mt-1.5 text-slate-300 leading-relaxed">Yalnızca sayfa sınırı, biçim tutarlılığı, IEEE kaynakça doğrulaması, tablo/şekil okunabilirliği ve gerektiğinde YZ dil düzenleme beyanı kontrolü.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sponsorluk & Jüri Sunumu -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Kademeli Sponsorluk Ölçekleri (Bin TL)</h3>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-200">6 Kademe</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        <strong>Yıldız Rover (2023–24)</strong> 5K–10K TL (Asteroit, 6×6 cm logo) ile 100K+ TL (isim hakkı) arasında; <strong>İTÜ RAKE (2024)</strong> 15K–360K TL (aylık rapor + isim hakkı) arasında paketler sunar.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="sponsorChart" aria-label="Sponsorluk Kademe Aralıkları Grafiği"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                        <p><strong>Sponsorluk Dosyası Standardı:</strong> Maks. 20 sayfa, <strong>16:9 yatay PDF</strong>, 5 MB altı, maks. 4 satır paragraf, 5 bölüm (Proje, Grafikli Hedef Kitle, Tarihli Medya Gücü, Tek Tabloda Fiyatlı Haklar, Tek Yetkili İletişim).</p>
+                        <p class="text-slate-500"><strong>Sık Hatalar:</strong> Kapağa hedef kurum logosu koymak, içindekiler/önsöz eklemek ve bedel yazmamak. <em>ODTÜ Galaxy Roket</em> örneği: Vakıf bağış hesabı ve Teknokent fatura bilgisi doğrudan dokümanda yer alır.</p>
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Jüri Sunumu Zaman Dağılımı (240 sn)</h3>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-200">En Az 5 Prova</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        En fazla süre canlı demo ve test grafiği kanıtına ayrılır. <strong>En az bir prova projeyi hiç tanımayan bir izleyiciye karşı</strong> yapılmalıdır.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="pitchChart" aria-label="Jüri Sunumu Zaman Dağılımı Grafiği"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy">4 Çekirdek Rol</div>
+                            <div class="text-slate-500 text-[11px]">Yazılım · YZ · Don. · İlet.</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy">6 İşlevsel Rol</div>
+                            <div class="text-slate-500 text-[11px]">Orta ölçekli takım</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy">İTÜ RAKE</div>
+                            <div class="text-slate-500 text-[11px]">4 alt ekip (9 Mekanik)</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy">Yıldız Rover</div>
+                            <div class="text-slate-500 text-[11px]">4 teknik + 3 org. ekip</div>
+                        </div>
+                    </div>
+                    <div class="mt-2.5 text-[11px] text-slate-500">
+                        <strong>Haftalık Değerlendirme Gündemi:</strong> Tamamlanan çalışmalar, haftalık hedefler, teknik engeller ve destek gereksinimleri · Satın alma öncesinde okul, BİLSEM ve Deneyap envanterinin taranması ve yedekli malzeme listesi (BOM) tutulması önerilir.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ücretsiz Mühendislik Lisansları (Filtreli) -->
+            <div id="licenses-block" class="panel p-6 scroll-mt-24">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy">Ücretsiz Mühendislik Yazılımı ve Takım Sponsorluk Lisansları</h3>
+                        <p class="text-xs text-slate-500">TeknOcak (Ağustos 2026) derlemesindeki 9 kritik aracın erişim yolları.</p>
+                    </div>
+                    <div id="license-tabs" class="flex flex-wrap gap-1.5 text-xs font-semibold no-print">
+                        <button type="button" data-filter="all" class="tab-btn active px-3 py-1.5 rounded-md">Tümü (9)</button>
+                        <button type="button" data-filter="cad" class="tab-btn px-3 py-1.5 rounded-md">CAD / CAM</button>
+                        <button type="button" data-filter="sim" class="tab-btn px-3 py-1.5 rounded-md">Simülasyon</button>
+                        <button type="button" data-filter="pcb" class="tab-btn px-3 py-1.5 rounded-md">PCB</button>
+                        <button type="button" data-filter="dev" class="tab-btn px-3 py-1.5 rounded-md">Kontrol &amp; Bulut</button>
+                    </div>
+                </div>
+                <div id="license-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfa</a>
+                <a href="#yapay-zeka" data-go="yapay-zeka" class="subpage-back">Sonraki: 02. Yapay Zeka →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 02: YAPAY ZEKA, SAĞLIKTA YZ VE 2026 DİL AJANLARI           -->
+        <!-- ================================================================ -->
+        <section id="yapay-zeka" data-view="yapay-zeka" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 02 · Yapay Zeka</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 02 · Yapay Zeka &amp; Türkçe NLP</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Sağlıkta Yapay Zeka, Türkçe NLP ve 2026 Yerel Dil Ajanları</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Yarışmalar klasik sınıflandırma görevlerinden 16-bit radyolojik/genetik hassas analize ve kurum içi (on-premise) çalışan otonom dil ajanlarına evrilmiştir. Veri sızıntısını önleyen ön işleme, aşırı öğrenme kontrolü ve çevrimdışı final dayanıklılığı belirleyici fark yaratır.
+                </p>
+            </div>
+
+            <!-- Sağlıkta YZ 5 Adımlı Boru Hattı -->
+            <div class="panel p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy">Sağlıkta YZ: 5 Adımlı 16-Bit DICOM → Çevrimdışı Final Hattı</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">5.800 takım içinde Türkiye 7.'si olan Dr. Alperen Kaban'ın saha deneyimine dayalı iş akışı; DICOM dosyalarının 8-bit JPG/PNG formatına dönüştürülmesi tanısal yoğunluk bilgisini kaybettirir.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-blue-50 text-brandBlue border border-blue-200 self-start">
+                        2026 Üni: Genetik Varyant Tahmini
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono text-[11px] font-semibold text-brandBlue">ADIM 01</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">16-Bit HU Dönüşümü</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed"><code class="inline-code">pydicom</code> kütüphanesiyle <code class="inline-code">RescaleSlope</code> ve <code class="inline-code">RescaleIntercept</code> üst verileri okunmalıdır.</p>
+                        <div class="mt-2.5 p-2 rounded bg-white border border-slate-200 font-mono text-[10px] text-navy">HU = (P × Slope) + Int.</div>
+                    </div>
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono text-[11px] font-semibold text-brandBlue">ADIM 02</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Anatomik Pencereleme</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">Akciğer BT için merkez <strong>−600</strong>, genişlik <strong>1500</strong> aralığı <code class="inline-code">np.clip()</code> ile kırpılıp normalize edilmelidir.</p>
+                    </div>
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal">ADIM 03</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Maske Ağacı Kontrolü</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">Eğitim öncesinde arşiv klasör yapısı ve segmentasyon maskesi eşleşmeleri manuel doğrulanmalıdır.</p>
+                    </div>
+                    <div class="panel-subtle p-4">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal">ADIM 04</div>
+                        <div class="mt-1 font-semibold text-sm text-navy">Aşırı Öğrenme Kontrolü</div>
+                        <p class="mt-1.5 text-slate-600 leading-relaxed">3 aşamalı radyolog doğrulamasından geçmiş görece küçük ve temiz veri kümelerinde temel risk aşırı öğrenmedir (overfitting).</p>
+                    </div>
+                    <div class="p-4 rounded-lg bg-navy text-white border border-slate-800">
+                        <div class="font-mono text-[11px] font-semibold text-rose-300">ADIM 05</div>
+                        <div class="mt-1 font-semibold text-sm">Çevrimdışı 1 Saat Final</div>
+                        <p class="mt-1.5 text-slate-300 leading-relaxed">Önceden kurulu kütüphaneler, dış API bağımlılığının kaldırılması, yedek sistem ve JSON şema doğrulaması zorunludur.</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                    <span class="px-2.5 py-1 rounded bg-slate-100 border border-slate-200"><strong>SYZ 2024 2.'si:</strong> LayerLords (<code class="inline-code">Aakayy7/SYZ-2024</code>)</span>
+                    <span class="px-2.5 py-1 rounded bg-slate-100 border border-slate-200"><strong>2025 MR/BT CNN:</strong> <code class="inline-code">yaps.gg</code> Medium rehberi</span>
+                    <span class="px-2.5 py-1 rounded bg-slate-100 border border-slate-200"><strong>2026 Genetik:</strong> <code class="inline-code">cebi101/VARIANT-GNN</code> (Patojenik/Benign, PAH = Fenilketonüri, dürüst SHAP, <code class="inline-code">artifact_manifest.json</code> checksum)</span>
+                </div>
+            </div>
+
+            <!-- Türkçe NLP & Repo Disiplini Kartları -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandBlue">TÜRKÇE NLP TEMELLERİ</div>
+                    <h3 class="mt-1 font-display font-bold text-sm text-navy">Nane &amp; Limon Ekibi</h3>
+                    <p class="mt-2 text-slate-600 leading-relaxed">
+                        Tarık Kaan Koç'un Medium serisi ve <code class="inline-code">mintlemon</code> kütüphanesi: <code class="inline-code">SentenceSplitter</code> işlevi <strong>"Dr."</strong> ve <strong>"ml"</strong> gibi kısaltmaları cümle sonundan (EOS) ayırır. Colab defterleri, spaCy Matcher ve SHAP deposu içerir.
+                    </p>
+                </div>
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandTeal">DOKÜMANTASYON &amp; CI/CD</div>
+                    <h3 class="mt-1 font-display font-bold text-sm text-navy">SANCAR AI (2026 HSS)</h3>
+                    <p class="mt-2 text-slate-600 leading-relaxed">
+                        Radar, Kalman, Random Forest IFF, FastAPI/WebSocket ve WebGL mikro servisleri. <code class="inline-code">docs/</code> altında şartname, LaTeX matematik modelleri ve mimari ayrı tutulur; <code class="inline-code">pytest</code> + GitHub Actions CI/CD otomatikleşir.
+                    </p>
+                </div>
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-slate-600">KOD–RAPOR SENKRONİZASYONU</div>
+                    <h3 class="mt-1 font-display font-bold text-sm text-navy">synchagent-teknofest-2026</h3>
+                    <p class="mt-2 text-slate-600 leading-relaxed">
+                        Raporda belirtilen algoritma değişikliklerinin (ör. <code class="inline-code">6DRepNet → solvePnP</code>) depodaki sürümle eşleştirilmesi, jüri mülakatlarında çelişki yaşanmasını engeller.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dil Ajanları Puanlama & Ödüller -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <h3 class="font-display text-lg font-bold text-navy">2026 Dil Ajanları 1. Senaryo (Kamu Evrakı) Ağırlıkları</h3>
+                    <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+                        Puanlamanın %70'i mühendislik yöntemi ve çalışan uygulamaya gider. Tüm senaryolarda 4 kişilik ekibin <strong>Temmuz Teknik Değerlendirme Sınavına (4/4)</strong> katılması zorunludur.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="agentRubricChart" aria-label="Dil Ajanları Puanlama Ağırlıkları"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                        <div class="panel-subtle p-3">
+                            <strong class="text-navy">Araç Çağırma (Tool Calling):</strong> Küçük açık kaynak modellerde kararlılık düşebileceğinden ilk prototip aşamasında stres testi uygulanmalıdır.
+                        </div>
+                        <div class="panel-subtle p-3">
+                            <strong class="text-navy">Sunum Altyapısı:</strong> Geliştirme sürecinde Ollama veya llama.cpp, final sunumunda Linux + NVIDIA tabanlı <strong>vLLM</strong> servisi tercih edilmektedir.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <h3 class="font-display text-lg font-bold text-navy">Doğrulanan 2026 Yarışma Ödül Tutarları (TL)</h3>
+                    <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+                        Yalnızca incelenen resmi 2026 şartnamelerinde yayımlanan Yapay Zeka Dil Ajanları (ilk 3 derece) ve Tarım Teknolojileri (Üniversite ve Lise birincilik) ödüllerinin karşılaştırması.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="prizeChart" aria-label="2026 Ödül Tutarları Grafiği"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                        <strong>Türkçe Değerlendirme İlkesi:</strong> Uluslararası İngilizce kıyaslama tabloları Türkçe performansını tam yansıtmamaktadır; Ocak–Şubat döneminde senaryoya özgü <strong>30–50 soruluk Türkçe doğrulama kümesi</strong> oluşturulmalıdır.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Özgün Senaryo Matrisi -->
+            <div class="panel p-6">
+                <div class="mb-3">
+                    <h3 class="font-display text-base font-bold text-navy">2026 Yapay Zeka Dil Ajanları — 3 Özgün Senaryo Matrisi</h3>
+                    <p class="mt-1 text-xs text-slate-500">Üç senaryonun görev kapsamı, yerel çalışma ve API kısıtları, puanlama özellikleri ve referans açık kaynak depoları.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table min-w-[740px]">
+                        <thead>
+                            <tr>
+                                <th>Senaryo</th>
+                                <th>Temel Görev Kapsamı</th>
+                                <th>Yerel Çalışma &amp; API Kısıtı</th>
+                                <th>Puanlama &amp; Açık Kaynak Kuralı</th>
+                                <th>Referans Depo / Yığın</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th class="text-navy font-semibold whitespace-nowrap">1. Kamu Evrakı</th>
+                                <td>OCR, evrak analizi, mevzuat eşleştirme, insan-döngüde (HITL) resmî yazı taslaklama</td>
+                                <td>Dış API/yerel kısıtı açıkça konmamış; sıfırdan model eğitimi zorunlu değil</td>
+                                <td>Yöntem 35, Uygulama 35, Canlı Demo 15, Yenilikçilik 15 puan</td>
+                                <td class="font-mono text-xs text-slate-700">kadim-kamu-evrak-ajani (MIT)</td>
+                            </tr>
+                            <tr>
+                                <th class="text-navy font-semibold whitespace-nowrap">2. Katılım Bankacılığı</th>
+                                <td>Kampanya metinlerinden finansal bilgi çıkarımı, karşılaştırma, pano + sohbet botu</td>
+                                <td>Kurum içi (on-prem) çalışma beklenir; ücretli yazılım ve ücretli API yasak</td>
+                                <td><strong>%20 On-Prem</strong> ağırlığı; TAKP GitHub'da <strong>Apache 2.0</strong> paylaşımı zorunlu</td>
+                                <td class="font-mono text-xs text-slate-700">mehmetefeaytas/anatoliaAI</td>
+                            </tr>
+                            <tr>
+                                <th class="text-navy font-semibold whitespace-nowrap">3. Video Analizi</th>
+                                <td>Çok modlu (multimodal) yerel video analiz ve karar destek ajan sistemi</td>
+                                <td>Dış API, kapalı servis ve bulut <strong>kesinlikle yasak</strong>; yerel vLLM zorunlu</td>
+                                <td>Bellek ve donanım verimliliği puanlanır; aşırı büyük model puan kaybettirebilir</td>
+                                <td class="font-mono text-xs text-slate-700">ALFAINLP · KAIZEN · motifartek<br><span class="text-slate-500">YOLO26 + Qwen2.5-VL</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#ekosistem" data-go="ekosistem" class="subpage-back">← Önceki: 01. Ekosistem</a>
+                <a href="#goruntu-isleme" data-go="goruntu-isleme" class="subpage-back">Sonraki: 03. Görüntü &amp; Edge →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 03: GÖRÜNTÜ İŞLEME, SAVAŞAN İHA VE EDGE AI                 -->
+        <!-- ================================================================ -->
+        <section id="goruntu-isleme" data-view="goruntu-isleme" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 03 · Görüntü &amp; Edge AI</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 03 · Görüntü İşleme &amp; Edge AI</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Veri Mühendisliği, Savaşan İHA Takip Döngüsü ve TensorRT Optimizasyonu</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Saha ölçümleri, mAP artışına en büyük katkının model mimarisinden değil <strong>etiket temizliği ve nadir sınıf sentetik üretiminden</strong> geldiğini kanıtlıyor. Jetson saha bilgisayarlarında ise TensorRT FP16 katman füzyonu doğruluk kaybı olmadan kritik hız kazancı sağlıyor.
+                </p>
+            </div>
+
+            <!-- Eflatun Açık Kaynak Veri Seti (Özel Bilgilendirme Kartı) -->
+            <div class="panel p-6">
+                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                    <div class="max-w-3xl">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal uppercase tracking-wider">Açık Kaynak Referans Veri Seti</div>
+                        <h3 class="mt-1 font-display text-lg font-bold text-navy">Eflatun Veri Seti (Ulaşımda Yapay Zeka)</h3>
+                        <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                            ODTÜ Eflatun Takımı (Şevval Belkıs Dikkaya ve Muhammed İzzet Sezer) tarafından TEKNOFEST 2022 Ulaşımda Yapay Zeka yarışmasında dereceye giren ekiplerin kullandığı veri kümesi kamuya açılmıştır. Stok video ve görüntülerden derlenen bu set; <strong>araç, yaya ve helipad</strong> sınıflarını içerir ve doğrudan modern YOLO eğitim hatlarına bağlanabilecek dizin yapısıyla sunulur.
+                        </p>
+                    </div>
+                    <a href="https://github.com/sezer-muhammed/Teknofest-Ulasimda-Yapay-Zeka-Veri-Seti" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-navy transition no-print">
+                        GitHub Deposunu Aç
+                    </a>
+                </div>
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-display text-xl font-bold text-navy tabular-nums">25.000+ Görsel</div>
+                        <p class="mt-0.5 text-slate-500">Farklı irtifa ve açılardan toplanmış kuşbakışı görüntü arşivi.</p>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-display text-xl font-bold text-navy tabular-nums">300.000+ Etiket</div>
+                        <p class="mt-0.5 text-slate-500">Doğrudan eğitimde kullanılabilir YOLO formatında nesne etiketleri.</p>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-semibold text-sm text-navy">Hazır Eğitim Yapısı</div>
+                        <p class="mt-1 text-slate-500"><code class="inline-code">train/–test/</code> bölünmesi, <code class="inline-code">dataset.yaml</code> ve Hugging Face canlı önizleme bağlantısı.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kavram Açıklaması: TensorRT & Hassasiyet Modları -->
+            <div class="panel p-5 bg-slate-50/70">
+                <h3 class="font-display text-base font-bold text-navy">Kavram Açıklaması: NVIDIA TensorRT ve Sayısal Hassasiyet (FP32 / FP16 / INT8)</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed max-w-4xl">
+                    <strong>TensorRT</strong>, eğitilmiş yapay zeka modellerini NVIDIA Jetson gibi araç üstü gömülü bilgisayarlarda daha hızlı ve daha az bellek tüketerek çalıştırmak amacıyla geliştirilen bir çıkarım optimizasyon motorudur. Model katmanlarını birleştirir (katman füzyonu) ve donanıma özgü çekirdek ayarları yapar.
+                </p>
+                <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-white rounded-lg border border-slate-200 p-3">
+                        <div class="font-mono font-semibold text-slate-700">FP32 (32-bit Kayan Nokta)</div>
+                        <p class="mt-1 text-slate-600">Standart eğitim hassasiyetidir. Yüksek doğruluk sağlar ancak gömülü cihazlarda daha fazla bellek ve işlem süresi gerektirir.</p>
+                    </div>
+                    <div class="bg-white rounded-lg border border-slate-200 p-3">
+                        <div class="font-mono font-semibold text-brandTeal">FP16 (16-bit Kayan Nokta)</div>
+                        <p class="mt-1 text-slate-600">Kalibrasyon verisi gerektirmeden bellek kullanımını düşürür ve doğruluk kaybını ihmal edilebilir düzeyde tutarak hız artışı sağlar.</p>
+                    </div>
+                    <div class="bg-white rounded-lg border border-slate-200 p-3">
+                        <div class="font-mono font-semibold text-brandBlue">INT8 (8-bit Tamsayı)</div>
+                        <p class="mt-1 text-slate-600">En yüksek hızı hedefler; ancak ölçekleme için 100–500+ temsilî kalibrasyon görseli gerektirir ve küçük doğruluk kayıpları oluşabilir.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Semruk Mimari Seçimi (PDF s. 13) & Jetson TensorRT (3 sekmeli) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Semruk (2022) Mimari Seçimi: Eğitim vs Test mAP50</h3>
+                        <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-200">8.800 Görsel</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        <strong>Modifiye YOLOR</strong>, RetinaNet'e kıyasla Test mAP50 değerini <strong>+28,2 puan</strong> artırarak <strong>%84,3</strong>'e (Test mAP75: %72,3) taşıdı. Faster R-CNN'de ise eğitim ve test arasında <strong>−17,4 puan</strong> genelleme farkı oluştu.
+                    </p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="semrukArchChart" aria-label="Semruk 2022 Mimari Seçimi Grafiği"></canvas>
+                    </div>
+                    <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                        <strong>Veri Kaynağı:</strong> 5 açık setten (VEDAI, AU-AIR, Okutama, VisDrone, VAID) eşit 500'er görsel + CVAT ile temizlenmiş 2019 verisi + sentetik UAP/UAİ copy-paste artırma.
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Jetson Orin Nano TensorRT Ölçümleri</h3>
+                        <div class="flex flex-wrap gap-1 text-[11px] font-semibold no-print">
+                            <button type="button" id="trt-fps-btn" class="tab-btn active px-2.5 py-1 rounded">4GB FPS</button>
+                            <button type="button" id="trt-loss-btn" class="tab-btn px-2.5 py-1 rounded">4GB Kayıp %</button>
+                            <button type="button" id="trt-8gb-btn" class="tab-btn px-2.5 py-1 rounded">8GB Proj.</button>
+                        </div>
+                    </div>
+                    <p id="trt-desc" class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        <strong>Jetson Orin Nano 4GB</strong> üzerinde <strong>YOLOv9-E</strong> (CUDA 12.6 / cuDNN 8.9): TensorRT FP16 kalibrasyon gerektirmeden <strong>2,3× hız</strong> (6 → 14 FPS) ve <strong>~%75 bellek azalması</strong> sağlar.
+                    </p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="tensorrtChart" aria-label="Jetson TensorRT Performans Grafiği"></canvas>
+                    </div>
+                    <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="panel-subtle p-2">
+                            <div class="text-[10px] text-slate-500">Turing Pi Testi</div>
+                            <div class="font-semibold text-navy tabular-nums">1,83× Hız</div>
+                        </div>
+                        <div class="panel-subtle p-2">
+                            <div class="text-[10px] text-slate-500">OOM Çözümü</div>
+                            <div class="font-mono text-[11px] font-semibold text-brandRose">stop gdm3</div>
+                        </div>
+                        <div class="panel-subtle p-2">
+                            <div class="text-[10px] text-slate-500">Taşınabilir Dosya</div>
+                            <div class="font-mono text-[11px] font-semibold text-brandTeal">.onnx → Derle</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Edge AI Kuralı -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+                <div class="panel p-4">
+                    <div class="font-mono text-[11px] font-semibold text-brandBlue">İLKE 01</div>
+                    <div class="mt-1 font-semibold text-sm text-navy">FP16 Önceliği ve QAT INT8</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">Öncelikle kalibrasyon gerektirmeyen FP16 tercih edilmelidir. INT8 (−128..+127, <code class="inline-code">int(Float/scale)</code>) kullanıldığında 100–500+ kalibrasyon görseli sağlanmalı ve güven eşiği (conf) F1 eğrisinden yeniden belirlenmelidir.</p>
+                </div>
+                <div class="panel p-4">
+                    <div class="font-mono text-[11px] font-semibold text-brandBlue">İLKE 02</div>
+                    <div class="mt-1 font-semibold text-sm text-navy">Hedef Donanımda Uçtan Uca Ölçüm</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed"><code class="inline-code">nvpmodel</code> ve <code class="inline-code">jetson_clocks</code> ile güç modu sabitlenmeli; yalnızca model çıkarımı değil görüntü çözme, boyutlandırma ve NMS dahil p95/p99 gecikme ile termal kararlılık ölçülmelidir.</p>
+                </div>
+                <div class="panel p-4">
+                    <div class="font-mono text-[11px] font-semibold text-brandTeal">İLKE 03</div>
+                    <div class="mt-1 font-semibold text-sm text-navy">ONNX Taşınabilirliği ve Derleme</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed"><code class="inline-code">.engine</code> dosyaları GPU, CUDA ve TensorRT sürümüne bağımlı olduğundan taşınabilir <code class="inline-code">.onnx</code> modeli hedef Jetson'da derlenmelidir. TensorRT 10 ile TensorRT 11 strongly-typed bayrak farkları dikkate alınmalıdır.</p>
+                </div>
+                <div class="panel p-4">
+                    <div class="font-mono text-[11px] font-semibold text-brandRose">İLKE 04</div>
+                    <div class="mt-1 font-semibold text-sm text-navy">Düşük Bellek (OOM) Yönetimi</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">4GB/8GB Jetson modüllerinde trtexec <code class="inline-code">Error Code 1 (OOM)</code> hatası alındığında <code class="inline-code">sudo systemctl stop gdm3</code> ile grafik arayüz geçici olarak durdurularak SSH üzerinden derleme yapılabilir.</p>
+                </div>
+            </div>
+
+            <!-- Veri Bölünmesi + Savaşan İHA Logaritmik Hız Eğrisi -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Veri Seti Bölünme Stratejisi</h3>
+                        <div class="flex gap-1 text-[11px] font-semibold no-print">
+                            <button type="button" id="ds-semruk-btn" class="tab-btn active px-2.5 py-1 rounded">Semruk (8.800)</button>
+                            <button type="button" id="ds-nst-btn" class="tab-btn px-2.5 py-1 rounded">NST 2023</button>
+                        </div>
+                    </div>
+                    <p id="ds-desc" class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        <strong>Semruk (2022)</strong> veri sızıntısını önlemek için görselleri rastgele kare yerine <strong>sahne sekanslarına göre</strong> %80 (7.040) eğitim / %20 (1.760) doğrulama olarak böldü.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="datasetChart" aria-label="Veri Seti Bölünme Grafiği"></canvas>
+                    </div>
+                    <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                        <strong>2025–2026 Havacılıkta YZ:</strong> GPS'siz görsel konum kestirimi (<code class="inline-code">DPVO + ORB-SLAM + YOLOv11 + Native Zoom</code>). Örnekler: <strong>SpirAi</strong> (<code class="inline-code">spiral-teknofest-2025</code>), <strong>Darulmu-AI-limin</strong>.
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">Savaşan İHA Logaritmik Mesafe Hatası</h3>
+                        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 text-navy border border-slate-200">ln(w_d / w_c)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        <code class="inline-code">koesan/Teknofest_Savasan_IHA</code> mimarisi av İHA'ya aşırı yaklaşıp üzerinden geçmeyi (<em>fly-past</em>) önlemek için logaritmik hata üretir; oran 1,00× üzerine çıktığında hız <strong>6,0–8,0 m/s</strong> bandına çekilir.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="visualServoChart" aria-label="Savaşan İHA Logaritmik Mesafe Hatası Eğrisi"></canvas>
+                    </div>
+                    <div class="mt-3 text-[11px] text-slate-500">
+                        Ani hız ve dönüş sıçramaları <code class="inline-code">max_speed_delta</code> ve <code class="inline-code">max_yaw_delta</code> parametreleriyle sınırlandırılır.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Katmanlı Algı-Kontrol + Kamikaze 2x2m QR Durum Makinesi -->
+            <div class="panel p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy mb-2">4 Katmanlı Algı–Kontrol Mimarisi (4,0 sn Kilitlenme)</h3>
+                        <p class="text-xs text-slate-600 mb-3">Şartnamedeki 5 kriteri kesintisiz 4,0 saniye sağlamak için düşük gecikmeli takip ve görsel servo hattı.</p>
+                        <div class="space-y-2 text-xs">
+                            <div class="panel-subtle p-3 flex items-start gap-3">
+                                <span class="font-mono font-bold text-brandBlue shrink-0">K1</span>
+                                <div><strong>YOLOv11 Tespit (20+ FPS):</strong> Prototip ağırlıklar yerine yarışmaya özgü etiketli veriyle yeniden eğitim gereklidir.</div>
+                            </div>
+                            <div class="panel-subtle p-3 flex items-start gap-3">
+                                <span class="font-mono font-bold text-brandBlue shrink-0">K2</span>
+                                <div><strong>6D EKF Takip:</strong> <code class="inline-code">x = [x,y,u,v,w,h]^T</code>, <strong>200 px</strong> Mahalanobis gating + <strong>25 Hz Coasting</strong>.</div>
+                            </div>
+                            <div class="panel-subtle p-3 flex items-start gap-3">
+                                <span class="font-mono font-bold text-brandTeal shrink-0">K3</span>
+                                <div><strong>Görsel Servo + Çift PID:</strong> <strong>110°×75° FOV</strong>, <code class="inline-code">h_err = d_est · sin(θ_pitch)</code> → <code class="inline-code">yaw_rate</code> ve <code class="inline-code">vz</code>.</div>
+                            </div>
+                            <div class="panel-subtle p-3 flex items-start gap-3">
+                                <span class="font-mono font-bold text-brandRose shrink-0">K4</span>
+                                <div><strong>Logaritmik Hız Profilleyici:</strong> <strong>6,0–8,0 m/s</strong> güvenli hız bandı ve delta sınırları.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy mb-2">Kamikaze 2×2 m QR Dalış Durum Makinesi</h3>
+                        <p class="text-xs text-slate-600 mb-3">Dört durumlu sabit kanat dalış ve dikey kurtarma akışı (Gazebo <code class="inline-code">iq_sim</code> + <code class="inline-code">gazebo-quadplane</code>).</p>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="panel-subtle p-3.5 border-l-2 border-l-brandBlue">
+                                <div class="font-mono font-semibold text-brandBlue">1. TURN_TO_TARGET</div>
+                                <p class="mt-1 text-slate-600">Hedefe <strong>1,5 sn</strong> kararlı yönelim hizalaması.</p>
+                            </div>
+                            <div class="panel-subtle p-3.5 border-l-2 border-l-brandTeal">
+                                <div class="font-mono font-semibold text-brandTeal">2. FW_APPROACH</div>
+                                <p class="mt-1 text-slate-600"><code class="inline-code">GUIDED</code> moddan dalış kapısında <code class="inline-code">FBWA</code> moduna geçiş.</p>
+                            </div>
+                            <div class="panel-subtle p-3.5 border-l-2 border-l-brandAmber">
+                                <div class="font-mono font-semibold text-brandAmber">3. FW_DIVE</div>
+                                <p class="mt-1 text-slate-600">Varsayılan <strong>18°</strong> burun aşağı süzülüş (30°'ye kadar ayarlanabilir).</p>
+                            </div>
+                            <div class="panel-subtle p-3.5 border-l-2 border-l-brandRose">
+                                <div class="font-mono font-semibold text-brandRose">4. PULLUP</div>
+                                <p class="mt-1 text-slate-600">QR okunduğunda veya <strong>25 m</strong> acil irtifada dikey tırmanış.</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                            <div><strong>Kanıt Kaydı:</strong> Okunamayan tespit <code class="inline-code">qr_seen_*.jpg</code>, çözülen yeşil poligonlu <code class="inline-code">qr_success_*.jpg</code>.</div>
+                            <div><strong>Eflatun İHA CLI Araçları (LGPL v3.0):</strong> <code class="inline-code">video2frame</code>, <code class="inline-code">label2view</code>, <code class="inline-code">randomphotoselector</code>, <code class="inline-code">download_example</code>, <code class="inline-code">demo.py</code>.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#yapay-zeka" data-go="yapay-zeka" class="subpage-back">← Önceki: 02. Yapay Zeka</a>
+                <a href="#robotik" data-go="robotik" class="subpage-back">Sonraki: 04. Robotik &amp; ROS 2 →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 04: ROBOTİK, ROS 2 MİMARİSİ VE DONANIM GÜVENLİĞİ           -->
+        <!-- ================================================================ -->
+        <section id="robotik" data-view="robotik" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 04 · Robotik &amp; ROS 2</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 04 · Robotik &amp; Otonom Sistemler</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Ortak ROS 2 Mimarisi, İTÜ AUV Fossen Modeli ve Donanım Güvenliği</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Kara, hava, su altı, deniz yüzeyi ve fabrika araçları farklı fiziksel ortamlarda çalışsa da dereceye giren takımların neredeyse tamamı ortak bir <strong>katmanlı ROS 2 + dijital ikiz + donanımsal failsafe ayrımı</strong> mimarisinde birleşir.
+                </p>
+            </div>
+
+            <!-- 5 Katmanlı Ortak Mimari Diyagramı (PDF s. 15 — Tam Etkileşimli) -->
+            <div class="panel p-6">
+                <div class="mb-4">
+                    <h3 class="font-display text-base font-bold text-navy">Ortak 5 Katmanlı Otonom Sistem ve İzolasyon Mimarisi</h3>
+                    <p class="mt-1 text-xs text-slate-500">Yüksek seviyeli algı ve yapay zeka yazılımlarının düşük seviyeli güvenlik ve motor kontrolünden izole edildiği referans yapı. Ayrıntılarını görmek için herhangi bir katmana tıklayabilirsiniz.</p>
+                </div>
+                <div class="arch-grid">
+                    <button type="button" data-arch="safety" class="arch-side arch-side-safety arch-btn">
+                        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-700">Bağımsız Hat</span>
+                        <span class="mt-1 font-display font-bold text-sm">Failsafe &amp; Acil Stop</span>
+                        <span class="mt-2 text-xs text-rose-900/80 leading-relaxed">Güvenli duruş, manuel geçiş ve fiziksel E-Stop donanım kesicisi.</span>
+                    </button>
+                    <div class="arch-layers">
+                        <button type="button" data-arch="l1" class="arch-layer arch-btn" style="background-color: #1E40AF;">
+                            <strong class="font-display text-sm">1. Yer Kontrol İstasyonu</strong>
+                            <span class="text-xs text-blue-100">Görev planı, canlı telemetri, acil müdahale panosu (PyQt5 / Web / Flutter)</span>
+                        </button>
+                        <button type="button" data-arch="l2" class="arch-layer arch-btn is-selected" style="background-color: #1E3A8A;">
+                            <strong class="font-display text-sm">2. Algı &amp; Yapay Zeka</strong>
+                            <span class="text-xs text-blue-100">Jetson Edge, kamera, VLP-16 LiDAR, ZED 2/2i, YOLO, görsel odometri</span>
+                        </button>
+                        <button type="button" data-arch="l3" class="arch-layer arch-btn" style="background-color: #172554;">
+                            <strong class="font-display text-sm">3. ROS 2 &amp; Otonomi</strong>
+                            <span class="text-xs text-slate-200">Jazzy / Humble, EKF sensör füzyonu, GLIM/NDT/SLAM, Nav2, BehaviorTree</span>
+                        </button>
+                        <div class="arch-isolation">Görüntü–Kontrol İzolasyon Sınırı · UDP + Protobuf / Fast-DDS</div>
+                        <button type="button" data-arch="l4" class="arch-layer arch-btn" style="background-color: #1E293B;">
+                            <strong class="font-display text-sm">4. Alt Seviye Kontrol</strong>
+                            <span class="text-xs text-slate-200">STM32 / Pixhawk, PID &amp; kinematik, CAN-BUS, MAVLink, donanım soyutlama</span>
+                        </button>
+                        <button type="button" data-arch="l5" class="arch-layer arch-btn" style="background-color: #0F172A;">
+                            <strong class="font-display text-sm">5. Fiziksel Donanım</strong>
+                            <span class="text-xs text-slate-300">İzole güç dağıtımı (PDB), batarya, motor sürücüleri, eyleyiciler</span>
+                        </button>
+                    </div>
+                    <button type="button" data-arch="twin" class="arch-side arch-side-twin arch-btn">
+                        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">Doğrulama</span>
+                        <span class="mt-1 font-display font-bold text-sm">Dijital İkiz &amp; HIL</span>
+                        <span class="mt-2 text-xs text-slate-600 leading-relaxed">Gazebo, CARLA, Webots, Isaac Sim, ArduPilot/PX4 SITL ve HIL testi.</span>
+                    </button>
+                </div>
+                <div id="arch-detail-box" class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <strong id="arch-detail-title" class="font-display text-sm text-navy">2. Algı ve Yapay Zeka Katmanı</strong>
+                        <span id="arch-detail-tag" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-brandBlue">Jetson Edge · CUDA / TensorRT</span>
+                    </div>
+                    <p id="arch-detail-body">Kamera, LiDAR ve derinlik sensörlerinden alınan ham verilerin hedef tespiti, segmentasyon ve görsel odometriye dönüştürüldüğü katmandır. Kontrol döngüsünden izole edilerek kare kaybının uçuş/sürüş güvenliğini bozması engellenir.</p>
+                </div>
+            </div>
+
+            <!-- Fossen Hidrodinamik Grafiği + İnteraktif 9 Maddelik Havacılık Kontrol Listesi -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">İTÜ AUV "Turkuaz" Fossen Katsayıları</h3>
+                        <div class="flex flex-wrap gap-1 text-[11px] font-semibold no-print">
+                            <button type="button" id="fossen-mass-btn" class="tab-btn active px-2.5 py-1 rounded">Ek Kütle</button>
+                            <button type="button" id="fossen-lin-btn" class="tab-btn px-2.5 py-1 rounded">Doğrusal Sön.</button>
+                            <button type="button" id="fossen-quad-btn" class="tab-btn px-2.5 py-1 rounded">Karesel Sön.</button>
+                        </div>
+                    </div>
+                    <p id="fossen-desc" class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        CFD analizi öncesi benzer düşük hızlı su altı araçları için İTÜ AUV'nin açık paylaştığı 6×6 ek kütle matrisi köşegen değerleri (X, Y, Z, K, M, N).
+                    </p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="fossenChart" aria-label="İTÜ AUV Turkuaz Fossen Hidrodinamik Grafiği"></canvas>
+                    </div>
+                    <div class="mt-3 p-3 rounded-lg bg-teal-50 border border-teal-200 text-xs text-slate-700">
+                        <strong>Su Altı Sabitleri:</strong> Yoğunluk <strong>1028 kg/m³</strong> (~800× hava) · Her 10 m'de <strong>+1 bar</strong> · <strong>CB &gt; CG</strong> · <strong>%2–%5</strong> pozitif yüzerlilik · <strong>%20–%30</strong> O-ring sıkıştırma · Akustik ses hızı <strong>~1500 m/s</strong>.
+                    </div>
+                </div>
+
+                <!-- İnteraktif 9 Maddelik Kontrol Listesi -->
+                <div id="checklist-block" class="panel p-6 flex flex-col justify-between scroll-mt-24">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="font-display text-lg font-bold text-navy">3 Aşamalı Havacılık Kontrol Listesi</h3>
+                            <div class="flex items-center gap-2">
+                                <span id="checklist-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-slate-100 text-slate-700 tabular-nums">0 / 9 Hazır</span>
+                                <button type="button" id="checklist-reset" class="text-[11px] font-medium text-slate-500 hover:text-navy underline no-print">Sıfırla</button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-3">Saha koşullarında insan hatasını en aza indirmek amacıyla her test koşusu öncesinde doğrulanması önerilen 9 madde (seçimler tarayıcıda saklanır).</p>
+                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-4">
+                            <div id="checklist-bar" class="h-full bg-brandBlue transition-all duration-200" style="width: 0%;"></div>
+                        </div>
+                        <div id="aviation-checklist" class="space-y-3 text-xs text-slate-700">
+                            <div class="panel-subtle p-3 space-y-1">
+                                <div class="font-mono text-[11px] font-semibold text-brandBlue uppercase mb-1">1. Kurulum Kontrolü</div>
+                                <label class="check-row"><input type="checkbox" data-check="c1" class="check-item mt-0.5 w-4 h-4 accent-blue-700 shrink-0"><span>Tüm şasi cıvataları torklandı ve modüler bağlantı sağlam</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c2" class="check-item mt-0.5 w-4 h-4 accent-blue-700 shrink-0"><span>Güç/sinyal ayrılmış kablaj ve kilitli soketlerde gevşeklik yok</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c3" class="check-item mt-0.5 w-4 h-4 accent-blue-700 shrink-0"><span>Kamera ve LiDAR lensleri temiz, görüş alanı engelsiz</span></label>
+                            </div>
+                            <div class="panel-subtle p-3 space-y-1">
+                                <div class="font-mono text-[11px] font-semibold text-brandTeal uppercase mb-1">2. Yazılımsal Doğrulama</div>
+                                <label class="check-row"><input type="checkbox" data-check="c4" class="check-item mt-0.5 w-4 h-4 accent-teal-700 shrink-0"><span>YZ, takip ve haberleşme düğümleri "Hazır" durumunda</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c5" class="check-item mt-0.5 w-4 h-4 accent-teal-700 shrink-0"><span>UDP/Protobuf veya Fast-DDS telemetri kopmasız akıyor</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c6" class="check-item mt-0.5 w-4 h-4 accent-teal-700 shrink-0"><span>LiPo pil iç direnci ölçüldü ve tam dolu yedek set hazır</span></label>
+                            </div>
+                            <div class="panel-subtle p-3 space-y-1">
+                                <div class="font-mono text-[11px] font-semibold text-brandRose uppercase mb-1">3. Acil Durum Prosedürü</div>
+                                <label class="check-row"><input type="checkbox" data-check="c7" class="check-item mt-0.5 w-4 h-4 accent-rose-700 shrink-0"><span>Bağlantı kopması (RTH / duruş / yüzey) senaryosu test edildi</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c8" class="check-item mt-0.5 w-4 h-4 accent-rose-700 shrink-0"><span>Fiziksel Acil Stop (E-Stop) yeri ekipçe teyit edildi</span></label>
+                                <label class="check-row"><input type="checkbox" data-check="c9" class="check-item mt-0.5 w-4 h-4 accent-rose-700 shrink-0"><span>HIL / saha test günlüğü ve kanıt kaydı aktif</span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy tabular-nums">3–6 Hafta</div>
+                            <div class="text-[11px] text-slate-500">PCB Prototip</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy">Class 3</div>
+                            <div class="text-[11px] text-slate-500">IPC-A-610 + AOI</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="font-semibold text-navy tabular-nums">14 Test</div>
+                            <div class="text-[11px] text-slate-500">Orion 3-İHA</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 Robotik Kategorisi Tablosu (980px Kırpılmasız & Tıklanabilir Satırlar) -->
+            <div class="panel p-6">
+                <div class="mb-3">
+                    <h3 class="font-display text-base font-bold text-navy">6 Robotik Kategorisi — Referans Yazılım ve Donanım Standartları</h3>
+                    <p class="mt-1 text-xs text-slate-500">İlgili kategorinin ayrıntılı teknik dosyasını ve depo bağlantılarını açmak için herhangi bir satıra tıklayabilirsiniz.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Kategori</th>
+                                <th>Referans Proje / Takım</th>
+                                <th>Orta Katman &amp; Simülasyon</th>
+                                <th>Algı &amp; Lokalizasyon</th>
+                                <th>Kontrol &amp; Haberleşme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="clickable-row" data-open-dossier="Robotaksi" tabindex="0" role="button" aria-label="Robotaksi teknik dosyasını aç"><th class="font-semibold text-brandBlue">Robotaksi →</th><td>EVOART-O (9 paket), robotaksi-autonomy</td><td>ROS 2 Jazzy, Ignition Gazebo / CARLA, Autoware 1.7.1</td><td>VLP-16 LiDAR, ZED 2/2i, YOLO26s, GLIM + NDT</td><td>Pure Pursuit, STM32, CAN-BUS, <code class="inline-code">lidar_surus</code></td></tr>
+                            <tr class="clickable-row" data-open-dossier="Savaşan İHA" tabindex="0" role="button" aria-label="Savaşan İHA teknik dosyasını aç"><th class="font-semibold text-brandBlue">Savaşan İHA →</th><td>koesan/Teknofest_Savasan_IHA, Eflatun-IHA</td><td>ROS / ROS 2, Gazebo (<code class="inline-code">iq_sim</code>), ArduPilot SITL</td><td>YOLOv11, 6D EKF (200 px, 25 Hz), QR okuyucu</td><td>Görsel Servo, Çift PID, MAVLink</td></tr>
+                            <tr class="clickable-row" data-open-dossier="Sürü İHA" tabindex="0" role="button" aria-label="Sürü İHA teknik dosyasını aç"><th class="font-semibold text-brandBlue">Sürü İHA →</th><td>Orion (3 İHA, 6 kişi), teknofest-suruiha</td><td>ROS 2 Jazzy, Gazebo Harmonic, PX4 SITL, QGC</td><td><code class="inline-code">g_isleme_pkg</code>, OpenCV QR &amp; renk</td><td>MAVSDK offboard, V/Hat/Okbaşı, ayrılma</td></tr>
+                            <tr class="clickable-row" data-open-dossier="İnsansız Su Altı" tabindex="0" role="button" aria-label="İnsansız Su Altı teknik dosyasını aç"><th class="font-semibold text-brandBlue">Su Altı (AUV) →</th><td>İTÜ AUV Turkuaz, İTÜ ROV</td><td>ROS / ROS 2, <code class="inline-code">uuv_simulator</code> / Isaac Sim</td><td>DVL + IMU + EKF, LBL/USBL Pinger, CV</td><td>Fossen, STM32 + PCB, %2–5 yüzerlilik</td></tr>
+                            <tr class="clickable-row" data-open-dossier="İnsansız Deniz Aracı" tabindex="0" role="button" aria-label="İnsansız Deniz Aracı teknik dosyasını aç"><th class="font-semibold text-brandBlue">Deniz Aracı (İDA) →</th><td>harunkurtdev, Pusula-GCS, emir01b</td><td>Webots, ArduPilot SITL, Web / Flutter YKİ</td><td>ZED SDK + OpenCV (CIELAB şamandıra)</td><td>Pixhawk / ArduRover, <code class="inline-code">pymavlink</code></td></tr>
+                            <tr class="clickable-row" data-open-dossier="Fabrika AGV / AMR" tabindex="0" role="button" aria-label="Fabrika AGV / AMR teknik dosyasını aç"><th class="font-semibold text-brandBlue">Fabrika AGV/AMR →</th><td>Yiğido-AGV &amp; SDT finalistleri</td><td>ROS / ROS 2, Gazebo, Nav2, <code class="inline-code">slam_toolbox</code></td><td>2D/3D LiDAR SLAM, hız bölgesi, YOLOv8</td><td>A* / TEB Planner, forklift eyleyici</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Saha Arıza Teşhis Tablosu -->
+            <div class="panel p-6">
+                <h3 class="font-display text-base font-bold text-navy mb-1">Sık Karşılaşılan Saha Arızaları ve Önleyici Tedbirler</h3>
+                <p class="text-xs text-slate-500 mb-3">Simülasyonda çalışan sistemlerde donanım ve entegrasyon kaynaklı başlıca hata nedenleri, mühendislik önlemleri ve doğrulama kanıtları.</p>
+                <div class="table-wrap">
+                    <table class="data-table min-w-[720px]">
+                        <thead>
+                            <tr>
+                                <th>Sorun</th>
+                                <th>Saha Belirtisi</th>
+                                <th>Mühendislik Önlemi</th>
+                                <th>Doğrulama Kanıtı</th>
+                            </tr>
+                        </thead>
+                        <tbody id="field-issues-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#goruntu-isleme" data-go="goruntu-isleme" class="subpage-back">← Önceki: 03. Görüntü &amp; Edge</a>
+                <a href="#tarim" data-go="tarim" class="subpage-back">Sonraki: 05. Tarım &amp; TİKA →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 05: TARIM TEKNOLOJİLERİ VE TİKA                            -->
+        <!-- ================================================================ -->
+        <section id="tarim" data-view="tarim" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 05 · Tarım &amp; TİKA</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 05 · Tarım Teknolojileri &amp; TİKA</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Tarımsal İnsansız Kara Araçları ve Akıllı Tarım Trendleri</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Tarım alanında bağımsız wiki sayısı robotiğe göre daha sınırlı olsa da resmi <strong>82 geçmiş yıl raporu</strong> ile <strong>ASH Rover</strong> (2024 KTR), <strong>İTÜ RAKE Bumble Bee</strong> (2023 1.'si) ve <strong>Yıldız Rover</strong> dosyaları somut şasi, güç, aktüatör ve failsafe reçeteleri sunar. 2024 TİKA'da <strong>225 takım</strong> yarışmıştır.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <h3 class="font-display text-lg font-bold text-navy">ASH Rover (2024) Kütle Verimliliği (%85 Faydalı Yük)</h3>
+                    <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+                        <strong>20×20 mm alüminyum sigma profil</strong> ve <strong>Rocker-Bogie</strong> süspansiyonlu şasi, köpük/sünger dolgulu lastikler ve Motor Yük Dağıtım Sistemi ile 20 kg toplam ağırlıkta <strong>17 kg faydalı yük</strong> taşır.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="ashPayloadChart" aria-label="ASH Rover Kütle Verimliliği Grafiği"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                        <div class="panel-subtle p-3">
+                            <strong class="text-navy">Aktüatör (Kaz Ayağı):</strong> 12V DC, 100 mm strok, <strong>500 N</strong>, yüklü 13 mm/s, dahili <em>limit switch</em>
+                        </div>
+                        <div class="panel-subtle p-3">
+                            <strong class="text-navy">Güç Sistemi:</strong> 6S3P Li-ion (<strong>22,2 V · 6300 mAh</strong>) + XL4015 DC-DC PDB
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <h3 class="font-display text-lg font-bold text-navy">TİKA Referans Karşılaştırması: Boyutlar ve Ağırlık</h3>
+                    <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+                        Fide sıraları için 100 mm daraltılan <strong>ASH Rover</strong> (680×400×580 mm, 20 kg) ile 2023 şampiyonu <strong>İTÜ RAKE Bumble Bee</strong> (600×500×700 mm, 40 kg, 360° pnömatik tekerlek, sol–sağ–alt 3 kamera, Wi-Fi failsafe) karşılaştırması.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="tikaCompareChart" aria-label="TİKA Boyut ve Ağırlık Karşılaştırması"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                        <strong>ASH Rover Elektronik Yığını:</strong> Jetson Orin Nano + YD Lidar X4 + Logitech C920s ↔ UART ↔ Arduino Mega · CAN ↔ Pixhawk/Here 3 GPS · 4× KGA 42 DC (150 RPM, 7,5 W) · 2× BTS7960B 40A.
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandTeal">İLETİŞİM</div>
+                    <div class="mt-1 font-display font-bold text-sm text-navy">LoRa / UWB &amp; ESP32 Mesh</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">Kırsalda internet kesintisine karşı bağımsız uzun menzilli telemetri ve yerel sensör ağı.</p>
+                </div>
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandBlue">GÖMÜLÜ YZ</div>
+                    <div class="mt-1 font-display font-bold text-sm text-navy">ESP32-S3 TinyML</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">Bulut bağımsız cihaz üstü kuantize çıkarım ve 38 sınıflı bitki hastalığı (Inception V3) modelleri.</p>
+                </div>
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandAmber">YENİ TEMALAR</div>
+                    <div class="mt-1 font-display font-bold text-sm text-navy">AgroBee, İ-ZTS &amp; Hayvancılık</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">Biyoakustik kovan/oğul takibi, petek larva tespiti (arı sütü), kümes amonyak tahmini ve istilacı tür izleme.</p>
+                </div>
+                <div class="panel p-5">
+                    <div class="font-mono text-[11px] font-semibold text-brandRose">AÇIK DEPOLAR</div>
+                    <div class="mt-1 font-display font-bold text-sm text-navy">Noktasal İlaçlama &amp; Sulama</div>
+                    <p class="mt-1.5 text-slate-600 leading-relaxed">ÇOMÜ &amp; TÜME Vakfı robotları, Space Teknopoli <code class="inline-code">agro_alert</code> (Süne/Pas) ve Voltran <code class="inline-code">crop-irrigation-program</code>.</p>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#robotik" data-go="robotik" class="subpage-back">← Önceki: 04. Robotik</a>
+                <a href="#siber" data-go="siber" class="subpage-back">Sonraki: 06. Siber Güvenlik →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 06: SİBER GÜVENLİK VE HACKMASTERS CTF                      -->
+        <!-- ================================================================ -->
+        <section id="siber" data-view="siber" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 06 · Siber Güvenlik</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 06 · Siber Güvenlik &amp; CTF</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">HackMasters, Gerçek Write-Up Desenleri ve Türkçe Kaynak Ekosistemi</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    HackIstanbul, HackZeugma ve HackKaradeniz geleneği <strong>HackMasters</strong> markasıyla (Güneydoğu ve 2025 KKTC Mavi Vatan dahil) standartlaşmıştır. 2–4 kişilik takımlarla çevrimiçi Jeopardy yarı final ve 3 günlük yüz yüze olay senaryosu finali (2023 Arçelik, 2024 <em>DreadDynamics</em>, 2026 EÜ Teapot) olarak koşulur.
+                </p>
+            </div>
+
+            <!-- Grafikler: AUCC 5 Kategori + Türkçe Arşiv Hacmi -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="font-display text-lg font-bold text-navy">HackKaradeniz 2022 Dağılımı (AUCC, n = 19)</h3>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-600 border border-slate-200">Tek Ekip Örneği</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                        AUCC ekibi 6.'lık getiren 19 çözümün <strong>%52,6'sını (10 soru)</strong> zararlı yazılım / tersine mühendislikten çıkardı. Bu dağılım sabit bir kota değil, ikili analiz derinliğinin etkisine dair bir örnektir.
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="ctfShareChart" aria-label="HackKaradeniz 2022 Kategori Dağılımı"></canvas>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-2 text-center text-xs">
+                        <div class="panel-subtle p-2.5">
+                            <div class="text-[11px] text-slate-500">Mert Kondüz (HackIstanbul '21)</div>
+                            <div class="font-semibold text-navy tabular-nums">22 / 24 Soru (%91,7)</div>
+                        </div>
+                        <div class="panel-subtle p-2.5">
+                            <div class="text-[11px] text-slate-500">2026 EÜ Teapot (1.'lik)</div>
+                            <div class="font-semibold text-navy tabular-nums">4.644 Puan / 9 Finalist</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col">
+                    <h3 class="font-display text-lg font-bold text-navy">Türkçe Siber Güvenlik Açık Kaynak Arşiv Hacmi</h3>
+                    <p class="text-xs text-slate-600 mt-1 mb-4 leading-relaxed">
+                        TÜGA dizini ve YTÜ SKYSEC arşivindeki doğrulanmış Türkçe eğitim materyalleri (ders, makale, sayfa, write-up ve çözümlü makine birimleri).
+                    </p>
+                    <div class="chart-container chart-container-sm flex-grow">
+                        <canvas id="cyberArchiveChart" aria-label="Türkçe Siber Güvenlik Arşiv Hacmi"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                        <strong>Hazırlık Yöntemi:</strong> Temel analiz refleksinin gelişmesi için günlük kısa çalışmalarda (20–30 dk) doğrudan çözüm veya yapay zeka yardımı almadan bağımsız deneme yapılması önerilir.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1481 Legacy Stegsolve 5 Aşamalı Triyaj Hattı (PDF s. 23) -->
+            <div class="panel p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy">1481 Legacy Stegsolve — 5 Aşamalı Asenkron CTF Triyaj Hattı</h3>
+                        <p class="text-xs text-slate-500">Gebze Teknik Üniversitesi ekibinin HackMasters Türkiye 3.'lüğüne katkı sağlayan Docker konteynerli otomasyon tezgahı (Girdi: PNG / JPEG / WAV).</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold bg-teal-50 text-teal-800 border border-teal-200 self-start">
+                        Tek Çalıştırmada 4–5 Soru
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-mono text-[11px] font-semibold text-brandBlue">A. BAŞLIK &amp; ENTROPİ</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-600">
+                            <li>· JPEG SOF0 (<code class="inline-code">0xFFC0</code>) + OCR</li>
+                            <li>· PNG IHDR CRC32 kurtarma</li>
+                            <li>· 16×16 Shannon Entropi</li>
+                        </ul>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-mono text-[11px] font-semibold text-brandBlue">B. BİT &amp; SİNYAL</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-600">
+                            <li>· Atlamalı LSB (<code class="inline-code">step=1..4</code>)</li>
+                            <li>· 33 Bit-Plane QR tarama</li>
+                            <li>· FFmpeg Spektrogram/DTMF</li>
+                        </ul>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal">C. ÇÖZÜCÜ &amp; CLI</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-600">
+                            <li>· Base64/32/Hex/ROT13</li>
+                            <li>· zsteg &amp; steghide sarmalayıcı</li>
+                            <li>· binwalk &amp; exiftool akışı</li>
+                        </ul>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <div class="font-mono text-[11px] font-semibold text-brandTeal">D. ETKİLEŞİMLİ LAB</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-600">
+                            <li>· 15× 0–7 Bit-Plane izleyici</li>
+                            <li>· Özel bit çıkarıcı (<code class="inline-code">.bin</code>)</li>
+                            <li>· XOR / DIFF / SUB / ADD / AND</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-navy text-white">
+                        <div class="font-mono text-[11px] font-semibold text-blue-300">E. RAPOR MOTORU</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-300">
+                            <li>· SSE canlı ilerleme akışı</li>
+                            <li>· Çevrimdışı HTML pano</li>
+                            <li>· Oto-Markdown write-up</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-3 px-3 py-2 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-700">
+                    Ortam: Python 3.11 · FastAPI/asyncio · OpenCV · Tesseract OCR · Docker (uid=1000, 15 sn alt süreç timeout, pytest doğrulamalı)
+                </div>
+            </div>
+
+            <!-- Write-Up Desenleri & Canlı Yarışma Protokolü -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="panel p-6 space-y-3 text-xs text-slate-700">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy">Çözüm Yazılarından (Write-Up) Süzülen Teknik Desenler</h3>
+                        <p class="mt-1 text-xs text-slate-500">Yayımlanmış beş TEKNOFEST CTF çözüm arşivinde tekrarlayan analiz yöntemleri ve araçlar.</p>
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <strong class="text-navy">Tersine Mühendislik ve Zararlı Analizi:</strong> Unity <code class="inline-code">dnSpy</code> (<code class="inline-code">Assembly-CSharp.dll</code>), Go <code class="inline-code">upx -d</code>, 99.999 sahte fonksiyonlu ikililerde (<em>FunctionBomber</em>) <code class="inline-code">objdump -d</code> + Python filtre + <code class="inline-code">gdb ($rip)</code> ve IDA Pro yamalama / koşullu kesme noktası (<code class="inline-code">edx</code>).
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <strong class="text-navy">Ağ, Adli Bilişim ve Parola Analizi:</strong> Wireshark <code class="inline-code">http.response.code == 200</code> / <code class="inline-code">POST</code> / <em>Export Objects &gt; HTTP</em> (<code class="inline-code">@Dekares R0cknR0ll.pcap</code>). PwnLab örneği: <code class="inline-code">keepass2john</code> + <code class="inline-code">tac rockyou.txt</code> ters liste ile <strong>504. denemede</strong> KeePass çözümü.
+                    </div>
+                    <div class="panel-subtle p-3.5">
+                        <strong class="text-navy">Kripto, Web, Misc ve OSINT:</strong> Katmanlı kodlama (<code class="inline-code">Base64 → Hex → RC2/RC4/Fernet</code>), Boolean/Blind SQLi (<code class="inline-code">f4T1H21</code>), <code class="inline-code">robots.txt</code>, <code class="inline-code">405 → OPTIONS → POST</code>, Whitespace (<code class="inline-code">.ws</code>), Excel 2007 hatası (<code class="inline-code">65535→100000</code>), Wigle BSSID, Telegram davet kodları ve <strong>UTC → UTC+3</strong> gün kayması.
+                    </div>
+                </div>
+
+                <div class="panel p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="mb-3">
+                            <h3 class="font-display text-base font-bold text-navy">Canlı Yarışma Kayıt Şablonu ve Görev Dağılımı</h3>
+                            <p class="mt-1 text-xs text-slate-500">Yarı final ve 3 günlük final senaryolarında takım içi bilgi kaybını önleyen standart not ve rol yapısı.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="panel-subtle p-3">
+                                <div class="font-semibold text-navy">1. Soru Özeti</div>
+                                <div class="text-slate-500 mt-0.5">Kategori, dosya özeti, zaman damgası</div>
+                            </div>
+                            <div class="panel-subtle p-3">
+                                <div class="font-semibold text-navy">2. Denenen Yöntemler</div>
+                                <div class="text-slate-500 mt-0.5">Sonuçsuz denemeler dahil kayıt</div>
+                            </div>
+                            <div class="panel-subtle p-3">
+                                <div class="font-semibold text-navy">3. Çözüm Komutları</div>
+                                <div class="text-slate-500 mt-0.5">Tekrarlanabilir betik ve parametre</div>
+                            </div>
+                            <div class="panel-subtle p-3">
+                                <div class="font-semibold text-navy">4. Temel Çıkarım</div>
+                                <div class="text-slate-500 mt-0.5">Sonraki yarışmalar için özet not</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-600">
+                        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                            <strong class="text-navy">4 Kişilik Uzmanlaşma:</strong> Tersine Müh. / Pwn · Web / API · Kriptografi / Python Otomasyon · Adli Bilişim / Ağ / OSINT. <em>(Bayrak gönderimi yalnızca takım kaptanı tarafından gerçekleştirilir.)</em>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                            <strong class="text-navy">Başlangıç Ortamı:</strong> Başlangıç seviyesinde özel bir sanal makine kurulumu zorunlu değildir; tarayıcı tabanlı platformlar (CTF Arena, picoCTF, OverTheWire Bandit, Siberkülüpler CTF) ve temel araçlar (<code class="inline-code">file</code>, <code class="inline-code">strings</code>, <code class="inline-code">exiftool</code>, Wireshark, CyberChef) yeterlidir.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Türkçe Siber Güvenlik Kılavuzları & Kulüp Ekosistemi Tablosu -->
+            <div class="panel p-6">
+                <div class="mb-3">
+                    <h3 class="font-display text-base font-bold text-navy">Türkçe Siber Güvenlik Kılavuzları ve Kulüp Ekosistemi</h3>
+                    <p class="mt-1 text-xs text-slate-500">Üniversite toplulukları ve ulusal yetiştirme programları tarafından yayımlanan açık kaynak Türkçe eğitim ve CTF arşivleri.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table min-w-[700px]">
+                        <thead>
+                            <tr>
+                                <th>Kaynak / Topluluk</th>
+                                <th>Erişim Kanalı / Depo</th>
+                                <th>İçerik Kapsamı ve Öne Çıkan Kılavuzlar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cyber-eco-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#tarim" data-go="tarim" class="subpage-back">← Önceki: 05. Tarım &amp; TİKA</a>
+                <a href="#katalog" data-go="katalog" class="subpage-back">Sonraki: 07. Katalog &amp; Depolar →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 07: 12 ALAN DOSYALARI, 59 DEPO VE DİĞER 22 YARIŞMA         -->
+        <!-- ================================================================ -->
+        <section id="katalog" data-view="katalog" class="view-panel space-y-8" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 07 · Katalog &amp; Depolar</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 07 · Başvuru Kataloğu</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">12 Alanın Teknik Dosyası, Açık Kaynak Depolar ve Diğer Alanlar</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Her teknik dosyada iş akışı, kritik sayılar, dikkat noktaları ve doğrudan bağlantılar yer alır. Altındaki depo kütüphanesi 59 doğrulanmış açık kaynak GitHub deposunu ve rehberi tek yerde aratmanızı sağlar.
+                </p>
+            </div>
+
+            <!-- 12 Alan Sekmeli Teknik Dosyalar -->
+            <div class="space-y-4">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-navy">12 Alanın Hızlı Teknik Dosyası</h3>
+                    <p class="mt-1 text-xs text-slate-500">Seçilen yarışma alanına göre dört adımlı iş akışı, kritik sayısal parametreler, dikkat noktaları ve ilgili açık kaynak bağlantıları görüntülenir.</p>
+                </div>
+                <div id="dossier-tabs" class="dossier-tabs no-print" role="tablist" aria-label="12 Yarışma Alanı"></div>
+                <div id="dossier-panels"></div>
+            </div>
+
+            <!-- 59 Açık Kaynak Depo Kütüphanesi -->
+            <div id="repo-library-block" class="panel p-6 scroll-mt-24">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy">Açık Kaynak Depo ve Rehber Kütüphanesi</h3>
+                        <p class="text-xs text-slate-500">Kodu kullanmadan önce lisans dosyasını kontrol edin. Tüm bağlantılar yeni sekmede açılır.</p>
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                        <input id="repo-search" type="search" placeholder="Depo, takım veya teknoloji ara..." aria-label="Depo ara" class="w-full sm:w-72 px-3.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <span id="repo-count" class="whitespace-nowrap font-mono text-xs font-semibold text-slate-600 tabular-nums">59 / 59</span>
+                    </div>
+                </div>
+                <div id="repo-filters" class="flex flex-wrap gap-1.5 text-xs font-semibold mb-5 no-print"></div>
+                <div id="repo-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" aria-live="polite"></div>
+            </div>
+
+            <!-- Diğer 22 TEKNOFEST Yarışma Alanı -->
+            <div class="panel p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy">Diğer 22 Yarışma Alanı — Mühendislik Çerçevesi</h3>
+                        <p class="text-xs text-slate-500">Görev tanımları her sezon değişebilir; güncel şartname her zaman esas alınır.</p>
+                    </div>
+                    <input id="other-search" type="search" placeholder="Alan veya alt sistem ara..." aria-label="Diğer yarışma alanlarında ara" class="w-full sm:w-64 px-3.5 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 no-print">
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table min-w-[820px]">
+                        <thead>
+                            <tr>
+                                <th>Alan</th>
+                                <th>Çözülen Problem</th>
+                                <th>Alt Sistemler</th>
+                                <th>Öncelikli Doğrulama Hedefi</th>
+                                <th>Temel Teknik Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="other-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#siber" data-go="siber" class="subpage-back">← Önceki: 06. Siber Güvenlik</a>
+                <a href="#plan" data-go="plan" class="subpage-back">Sonraki: 08. Sezon Planı →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 08: EKİM–EYLÜL SEZON PLANI VE KAYNAKÇA                     -->
+        <!-- ================================================================ -->
+        <section id="plan" data-view="plan" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 08 · Sezon Planı &amp; Kaynakça</span>
+            </div>
+            <div class="border-b border-slate-200 pb-5">
+                <span class="section-kicker">Bölüm 08 · Sezonluk Yol Haritası &amp; Kaynakça</span>
+                <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">Ekim'den Eylül'e Sezon Planı ve Doğrulanmış Kaynaklar</h2>
+                <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                    Genel çalışma akışı aşağıdadır; kesin son teslim tarihleri her yarışmanın kendi resmi sayfasında yayımlanır. Kırmızı çubuklar kritik teslim/eleme dönemlerini gösterir.
+                </p>
+            </div>
+
+            <!-- 12 Aylık Görsel Gantt Şeması -->
+            <div class="panel p-6">
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-navy">12 Aylık Sezon Gantt Şeması</h3>
+                        <p class="mt-1 text-xs text-slate-500">Ekim–Eylül dönemindeki yedi aşamanın aylık dağılımı ve kritik teslim pencerelerinin görsel özeti.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-brandBlue"></span> Hazırlık &amp; Optimizasyon</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-brandTeal"></span> Ekip, Sınav &amp; Altyapı</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-brandRose"></span> Kritik Teslim / Final</span>
+                    </div>
+                </div>
+                <div class="gantt-scroll">
+                    <div id="gantt-chart" class="gantt"></div>
+                </div>
+            </div>
+
+            <!-- 7 Aşamalı Detaylı Yol Haritası Tablosu -->
+            <div class="panel p-6">
+                <div class="mb-3">
+                    <h3 class="font-display text-base font-bold text-navy">7 Aşamalı Uygulama Planı ve Dönem Çıktıları</h3>
+                    <p class="mt-1 text-xs text-slate-500">Her dönem için önerilen temel faaliyetler ve aşama sonunda üretilmesi beklenen somut mühendislik çıktıları.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table min-w-[760px]">
+                        <thead>
+                            <tr>
+                                <th>Dönem</th>
+                                <th>Aşama ve Planlanan Faaliyetler</th>
+                                <th>Dönem Sonu Somut Çıktı</th>
+                            </tr>
+                        </thead>
+                        <tbody id="phases-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kaynakça -->
+            <div class="panel p-6">
+                <h3 class="font-display text-base font-bold text-navy mb-1">Seçilmiş Doğrulanmış Kaynaklar</h3>
+                <p class="text-xs text-slate-500 mb-4">Ana derleme raporunun 139 kaynaklık listesinden öne çıkan resmi şartname, kılavuz, PDF rapor ve kulüp bağlantıları.</p>
+                <ul id="sources-list" class="source-columns space-y-2 text-xs text-slate-700"></ul>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#katalog" data-go="katalog" class="subpage-back">← Önceki: 07. Katalog &amp; Depolar</a>
+                <a href="#puanlama" data-go="puanlama" class="subpage-back">Sonraki: 09. Puanlama &amp; Kazananlar →</a>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- BÖLÜM 09: PUANLAMA SİSTEMLERİ VE KAZANAN TEKNİKLER (2021–2026)  -->
+        <!-- ================================================================ -->
+        <section id="puanlama" data-view="puanlama" class="view-panel space-y-6" hidden>
+            <div class="subpage-bar">
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">← Ana Sayfaya Dön</a>
+                <span class="font-mono text-[11px] text-slate-500">Ana Sayfa / Modül 09 · Puanlama &amp; Kazanan Teknikler</span>
+            </div>
+
+            <div class="border-b border-slate-200 pb-5 space-y-4">
+                <div>
+                    <span class="section-kicker">Bölüm 09 · Puanlama Sistemleri &amp; Kazanan Teknikler (2021–2026)</span>
+                    <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-navy tracking-tight">12 Yarışma Alanında Değerlendirme Rubrikleri, Cezalar ve Kazananların Teknik Yığını</h2>
+                    <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+                        Resmi duyurular, şartname belgeleri, üniversite bültenleri ve açık kaynak takım depolarından derlenen 2021–2026 puanlama kuralları, ceza maddeleri ve dereceye giren takımların kullandığı mühendislik yöntemlerinin bütüncül analizi. Resmi olarak yayımlanmamış sayısal veriler tahmini değer yerine açık biçimde işaretlenmiştir.
+                    </p>
+                </div>
+
+                <!-- Veri Güven Düzeyi Açıklama Şeridi -->
+                <div class="panel-subtle p-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+                    <span class="font-semibold text-navy">Veri Güven Düzeyi:</span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="conf-badge conf-ok">Doğrulandı</span>
+                        <span>Resmi duyuru, kurum (.edu.tr/.gov.tr) veya takım deposu</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="conf-badge conf-partial">Kısmen</span>
+                        <span>Şartname aynası, haber veya ikincil teknik kaynak</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="conf-badge conf-none">Doğrulanamadı</span>
+                        <span>Kamuya açık resmi sayısal veri yayımlanmamış</span>
+                    </span>
+                </div>
+
+                <!-- Üst Düzey Araştırma Özet KPI'ları -->
+                <div id="research-kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- İnfografik 1: 12 Alan Puanlama Özeti Kartları -->
+            <div class="space-y-3">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-navy">12 Yarışma Alanı — Hızlı Puanlama ve Derece Özeti</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Herhangi bir alan kartına tıklayarak aşağıdaki ayrıntılı puanlama, ceza, kazanan zaman çizelgesi ve teknik analiz paneline geçebilirsiniz.</p>
+                </div>
+                <div id="research-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- İnfografik 2: 12x12 Alan × Teknik Kategorisi Isı Haritası -->
+            <div class="panel p-6 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-navy">Ortak Teknik Yığın Isı Haritası (12 Alan × 12 Mühendislik Etiketi)</h3>
+                        <p class="text-xs text-slate-600 mt-1 max-w-3xl leading-relaxed">
+                            Hücreler ilgili alanda belgelenen tekniklerin toplam derece/referans sıklığını gösterir. <code class="inline-code">—</code> bu etikette kayıt olmadığını, <code class="inline-code">•</code> ekosistem/şartname standardı bulunup kesin kazanan sayısının doğrulanmadığını belirtir. Satır başlığına tıklayarak alan detayını açabilirsiniz.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-600 shrink-0">
+                        <span>Yoğunluk:</span>
+                        <span class="px-2 py-0.5 rounded border border-slate-200 heat-0">—</span>
+                        <span class="px-2 py-0.5 rounded heat-1">• / 1</span>
+                        <span class="px-2 py-0.5 rounded heat-2">2</span>
+                        <span class="px-2 py-0.5 rounded heat-3">3</span>
+                        <span class="px-2 py-0.5 rounded heat-4">4+</span>
+                    </div>
+                </div>
+                <div class="heatmap-wrap">
+                    <div id="tech-heatmap" class="heatmap-grid" role="grid" aria-label="Alan ve mühendislik tekniği ısı haritası"></div>
+                </div>
+            </div>
+
+            <!-- İnfografik 3: Etkileşimli 12 Alan Derin İnceleme Gezgini -->
+            <div id="research-detail-anchor" class="space-y-5 scroll-mt-16">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-navy">Alan Bazlı Ayrıntılı Puanlama ve Kazanan Analizi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">İncelemek istediğiniz yarışma alanını seçin; aşama çizelgesi, final puanlama grafiği, ceza kuralları, 2021–2026 kazananlar ve teknik dağılım anlık olarak güncellenir.</p>
+                </div>
+
+                <div id="research-tabs" role="tablist" aria-label="Araştırma alanları" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 no-print"></div>
+
+                <div id="research-panel" class="space-y-6">
+                    <!-- Alan Özet Başlığı -->
+                    <div class="panel p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span id="research-field-group" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-brandBlue"></span>
+                                <h4 id="research-field-title" class="mt-1 font-display text-xl sm:text-2xl font-bold text-navy"></h4>
+                            </div>
+                            <div id="research-field-badges" class="flex flex-wrap gap-2 text-xs"></div>
+                        </div>
+                        <p id="research-field-summary" class="mt-3 text-sm text-slate-600 leading-relaxed max-w-4xl"></p>
+                    </div>
+
+                    <!-- Aşama Zaman Çizelgesi + Final Puanlama Grafiği -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="panel p-6 flex flex-col">
+                            <h5 class="font-display text-base font-bold text-navy">Değerlendirme Aşamaları Zaman Çizelgesi</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-4">Ön başvurudan final değerlendirmesine kadar belgelenen eleme aşamaları, barajlar ve biçim notları.</p>
+                            <div id="research-stages" class="timeline flex-grow"></div>
+                        </div>
+
+                        <div class="panel p-6 flex flex-col">
+                            <h5 class="font-display text-base font-bold text-navy">Final Puanlama Dağılımı</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-4">Şartnamelerde sayısal değeri belgelenen final puan kalemleri (mavi: doğrudan doğrulandı, petrol yeşili: şartname aynası / kısmen).</p>
+                            <div id="research-score-wrap" class="flex-grow flex flex-col justify-between">
+                                <div class="chart-box" style="height: 310px;">
+                                    <canvas id="researchScoreChart"></canvas>
+                                </div>
+                                <div id="research-score-notes" class="mt-4 space-y-2 text-xs"></div>
+                            </div>
+                            <div id="research-score-empty" hidden class="flex-grow space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ceza Kuralları + Kazananlarda Öne Çıkan Teknikler -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="panel p-6 flex flex-col">
+                            <h5 class="font-display text-base font-bold text-navy">Ceza ve Diskalifiye Kuralları</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-4">Puan kesintisine, tur iptaline veya doğrudan elenmeye yol açan belgelenmiş şartname ihlalleri.</p>
+                            <div id="research-penalties" class="space-y-2.5 flex-grow"></div>
+                        </div>
+
+                        <div class="panel p-6 flex flex-col">
+                            <h5 class="font-display text-base font-bold text-navy">Kazananlarda Öne Çıkan Teknikler</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-4">Alana özgü mühendislik tekniklerinin belgelenen kullanım sıklığı ve kategori etiketleri.</p>
+                            <div class="chart-box" style="height: 290px;">
+                                <canvas id="researchTechChart"></canvas>
+                            </div>
+                            <div id="research-tech-list" class="mt-4 space-y-2 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2021–2026 Dereceye Giren Takımlar Zaman Çizelgesi -->
+                    <div class="panel p-6">
+                        <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
+                            <div>
+                                <h5 class="font-display text-base font-bold text-navy">Dereceye Giren Takımlar ve Teknikleri (2021–2026)</h5>
+                                <p class="text-xs text-slate-500 mt-0.5">Yıla göre azalan sırada (2026 → 2021) resmi duyuru ve kurum bültenlerinden derlenen derece kayıtları.</p>
+                            </div>
+                            <span id="research-winners-count" class="font-mono text-xs font-semibold text-slate-600 tabular-nums"></span>
+                        </div>
+                        <div id="research-winners" class="timeline"></div>
+                    </div>
+
+                    <!-- Başarı Desenleri & Elenme Nedenleri -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="panel p-6 border-t-2 border-t-brandTeal">
+                            <h5 class="font-display text-base font-bold text-navy">Ortak Başarı Desenleri</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-3">Kürsüye çıkan ve ardışık sezonlarda derece alan takımlarda gözlenen mühendislik alışkanlıkları.</p>
+                            <ul id="research-patterns" class="space-y-2 list-disc pl-4 text-xs text-slate-700 leading-relaxed"></ul>
+                        </div>
+                        <div class="panel p-6 border-t-2 border-t-brandRose">
+                            <h5 class="font-display text-base font-bold text-navy">Başlıca Elenme Nedenleri</h5>
+                            <p class="text-xs text-slate-500 mt-0.5 mb-3">Rapor, video ve saha aşamalarında en sık karşılaşılan elenme ve puan kaybı faktörleri.</p>
+                            <ul id="research-eliminations" class="space-y-2 list-disc pl-4 text-xs text-slate-700 leading-relaxed"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Alan Kaynakçası -->
+                    <div class="panel p-6">
+                        <h5 class="font-display text-base font-bold text-navy mb-1">Alan Doğrulama Kaynakçası</h5>
+                        <p class="text-xs text-slate-500 mb-3">Bu alanın puanlama ve kazanan verilerinde referans alınan resmi duyuru, şartname ve açık kaynak depolar.</p>
+                        <ul id="research-sources" class="source-columns space-y-1.5 text-xs text-slate-700"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subpage-pager">
+                <a href="#plan" data-go="plan" class="subpage-back">← Önceki: 08. Sezon Planı</a>
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="subpage-back">Ana Sayfaya Dön</a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-navy text-slate-300 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs">
+            <div>
+                <div class="font-display text-sm font-bold text-white">TEKNOFEST Mühendislik Standartları ve Açık Kaynak El Kitabı</div>
+                <p class="mt-1 text-slate-400 max-w-2xl">
+                    Bağımsız bir mühendislik rehberidir; TEKNOFEST'in resmi yayını değildir. Tüm sayısal değerler, formüller ve repo bağlantıları açık kaynak takım raporlarından derlenmiştir. Güncel kural ve tarihler için her zaman <a href="https://teknofest.org" target="_blank" rel="noopener noreferrer" class="text-blue-300 hover:underline">teknofest.org</a> şartnamelerini esas alın.
+                </p>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400 shrink-0 no-print">
+                <button type="button" id="print-btn" class="px-3 py-1.5 rounded-md border border-slate-700 hover:border-slate-500 hover:text-white transition">
+                    PDF / Yazdır
+                </button>
+                <a href="#ana-sayfa" data-go="ana-sayfa" class="hover:text-white transition">Ana Sayfa ↑</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

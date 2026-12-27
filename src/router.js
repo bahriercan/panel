@@ -1,0 +1,42 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuth } from './stores/auth.js'
+
+const routes = [
+  { path: '/giris', name: 'login', component: () => import('./pages/LoginPage.vue') },
+  { path: '/', name: 'panel', component: () => import('./pages/member/PanelPage.vue'), meta: { auth: true } },
+  { path: '/panel', redirect: '/' },
+  { path: '/gorevler', component: () => import('./pages/member/GorevlerPage.vue'), meta: { auth: true } },
+  { path: '/projeler', component: () => import('./pages/member/ProjelerPage.vue'), meta: { auth: true } },
+  { path: '/takvim', component: () => import('./pages/member/TakvimPage.vue'), meta: { auth: true } },
+  { path: '/genel', component: () => import('./pages/member/GenelPage.vue'), meta: { auth: true } },
+  { path: '/profil', component: () => import('./pages/member/ProfilPage.vue'), meta: { auth: true } },
+
+  // Yönetim
+  { path: '/admin/icerik', component: () => import('./pages/admin/IcerikPage.vue'), meta: { auth: true, admin: true } },
+  { path: '/admin/kategoriler', component: () => import('./pages/admin/KategorilerPage.vue'), meta: { auth: true, admin: true } },
+  { path: '/admin/uyeler', component: () => import('./pages/admin/UyelerPage.vue'), meta: { auth: true, admin: true } },
+
+  { path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), meta: { auth: true } }
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior: () => ({ top: 0 })
+})
+
+router.beforeEach((to) => {
+  const { isLoggedIn, isAdmin, setRedirect } = useAuth()
+  if (to.name === 'login' && isLoggedIn.value) {
+    return '/'
+  }
+  if (to.meta.auth && !isLoggedIn.value) {
+    setRedirect(to.fullPath)
+    return { name: 'login' }
+  }
+  if (to.meta.admin && !isAdmin.value) {
+    return '/'
+  }
+})
+
+export default router

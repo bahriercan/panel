@@ -1,0 +1,724 @@
+:root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --surface-subtle: #F8FAFC;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --line-strong: #CBD5E1;
+    --blue: #1D4ED8;
+    --blue-bright: #2563EB;
+    --blue-soft: #EFF6FF;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --rose: #BE123C;
+    --rose-soft: #FFF1F2;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --radius: 14px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--body);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+    outline: 2px solid var(--blue-bright);
+    outline-offset: 2px;
+}
+
+/* Okuma İlerleme Çubuğu */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background-color: var(--blue-bright);
+    z-index: 60;
+    transition: width 80ms linear;
+}
+
+/* Hero — Sade Teknik Izgara Dokusu */
+.hero-surface {
+    background-color: #0F172A;
+    background-image:
+        radial-gradient(ellipse 65% 55% at 85% 15%, rgba(29, 78, 216, 0.18), transparent 70%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Kartlar */
+.panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.panel-subtle {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+/* Bölüm Üst Başlık Numarası */
+.section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+
+/* Navigasyon */
+.nav-link {
+    transition: background-color 150ms ease, color 150ms ease;
+    color: #475569;
+}
+
+.nav-link:hover {
+    background-color: #F1F5F9;
+    color: var(--ink);
+}
+
+.nav-link.active {
+    background-color: var(--ink);
+    color: #FFFFFF;
+}
+
+/* Sekme / Filtre Butonları */
+.tab-btn {
+    border: 1px solid var(--line-strong);
+    background-color: #FFFFFF;
+    color: #334155;
+    transition: all 150ms ease;
+    cursor: pointer;
+}
+
+.tab-btn:hover {
+    border-color: #94A3B8;
+    color: var(--ink);
+    background-color: #F8FAFC;
+}
+
+.tab-btn.active,
+.tab-btn[aria-pressed="true"] {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+}
+
+/* Kaydırma Çubuğu Gizleme (Yatay Nav) */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Tıklanabilir Kart / Butonlar */
+.card-action {
+    display: block;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.card-action:hover {
+    transform: translateY(-2px);
+    border-color: #93C5FD;
+    box-shadow: var(--shadow-md);
+}
+
+.card-action:hover .card-arrow {
+    transform: translateX(3px);
+    color: var(--blue);
+}
+
+.card-arrow {
+    display: inline-block;
+    transition: transform 150ms ease, color 150ms ease;
+}
+
+/* Alt Sayfa Üst Şerit & Önceki/Sonraki Navigasyon */
+.view-panel[hidden] {
+    display: none !important;
+}
+
+.subpage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.subpage-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background-color: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.subpage-back:hover {
+    background-color: #F8FAFC;
+    border-color: #94A3B8;
+}
+
+.subpage-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+/* Chart.js Konteynerleri */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    max-height: 360px;
+}
+
+.chart-container-sm {
+    height: 240px;
+    max-height: 300px;
+}
+
+.chart-container-lg {
+    height: 330px;
+    max-height: 400px;
+}
+
+@media (min-width: 768px) {
+    .chart-container {
+        height: 310px;
+    }
+    .chart-container-sm {
+        height: 255px;
+    }
+    .chart-container-lg {
+        height: 350px;
+    }
+}
+
+/* Ortak 5 Katmanlı Otonom Sistem Mimarisi (Tıklanabilir) */
+.arch-grid {
+    display: grid;
+    grid-template-columns: 155px 1fr 155px;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.arch-btn {
+    border: 2px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, filter 140ms ease;
+}
+
+.arch-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    filter: brightness(1.06);
+}
+
+.arch-btn.is-selected {
+    border-color: #60A5FA;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.arch-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    border-radius: 12px;
+    padding: 16px 12px;
+}
+
+.arch-side-safety {
+    background-color: #FFF1F2;
+    border: 1.5px solid #FECDD3;
+    color: #881337;
+}
+
+.arch-side-safety.is-selected {
+    border-color: #BE123C;
+    box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.18);
+}
+
+.arch-side-twin {
+    background-color: #F8FAFC;
+    border: 1.5px dashed #94A3B8;
+    color: #1E293B;
+}
+
+.arch-side-twin.is-selected {
+    border-style: solid;
+    border-color: #0F766E;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+}
+
+.arch-layers {
+    display: grid;
+    gap: 8px;
+}
+
+.arch-layer {
+    display: grid;
+    grid-template-columns: 195px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 13px 16px;
+    border-radius: 10px;
+    color: #FFFFFF;
+}
+
+.arch-isolation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--teal);
+    padding: 2px 6px;
+}
+
+.arch-isolation::before,
+.arch-isolation::after {
+    content: "";
+    flex: 1;
+    border-top: 1.5px dashed #0F766E;
+    opacity: 0.6;
+}
+
+@media (max-width: 900px) {
+    .arch-grid {
+        grid-template-columns: 1fr;
+    }
+    .arch-layer {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}
+
+/* 12 Alan Sekme Grid'i */
+.dossier-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 1024px) {
+    .dossier-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .dossier-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablo Kapsayıcısı */
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background-color: #FFFFFF;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.79rem;
+    line-height: 1.45;
+}
+
+.data-table thead th {
+    background-color: #0F172A;
+    color: #F8FAFC;
+    font-size: 0.69rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 11px;
+}
+
+.data-table tbody td,
+.data-table tbody th {
+    padding: 10px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.data-table tbody tr:last-child td,
+.data-table tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.clickable-row:hover {
+    background-color: #EFF6FF !important;
+}
+
+/* 12 Aylık Gantt Şeması */
+.gantt-scroll {
+    overflow-x: auto;
+}
+
+.gantt {
+    display: grid;
+    grid-template-columns: 230px repeat(12, minmax(46px, 1fr));
+    gap: 8px 5px;
+    align-items: center;
+    min-width: 820px;
+    font-size: 0.83rem;
+}
+
+.gantt-month {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+.gantt-label {
+    font-weight: 600;
+    color: var(--ink);
+    padding-right: 8px;
+}
+
+.gantt-bar {
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gantt-bar-primary {
+    background-color: #1D4ED8;
+}
+
+.gantt-bar-teal {
+    background-color: #0F766E;
+}
+
+.gantt-bar-critical {
+    background-color: #BE123C;
+}
+
+/* Kontrol Listesi Satırı */
+.check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.35rem 0.25rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.check-row:hover {
+    background-color: #F1F5F9;
+}
+
+.check-row input:checked + span {
+    text-decoration: line-through;
+    color: #64748B;
+}
+
+/* Inline Kod Stili */
+code.inline-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background-color: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #E2E8F0;
+    border-radius: 4px;
+    padding: 0.08rem 0.35rem;
+}
+
+/* Kaynakça Sütun Düzeni */
+.source-columns {
+    columns: 2;
+    column-gap: 36px;
+}
+
+.source-columns li {
+    break-inside: avoid;
+}
+
+@media (max-width: 768px) {
+    .source-columns {
+        columns: 1;
+    }
+}
+
+/* Modül 09 — Güven Düzeyi Rozetleri, Isı Haritası ve Zaman Çizelgesi */
+.conf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.12rem 0.48rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.conf-ok {
+    background-color: #ECFDF5;
+    color: #065F46;
+    border-color: #A7F3D0;
+}
+
+.conf-partial {
+    background-color: #FFFBEB;
+    color: #92400E;
+    border-color: #FDE68A;
+}
+
+.conf-none {
+    background-color: #F1F5F9;
+    color: #475569;
+    border-color: #CBD5E1;
+}
+
+.heatmap-wrap {
+    overflow-x: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+}
+
+.heatmap-grid {
+    display: grid;
+    grid-template-columns: 176px repeat(12, minmax(56px, 1fr));
+    gap: 1px;
+    background-color: #E2E8F0;
+    min-width: 860px;
+    font-size: 0.74rem;
+}
+
+.heatmap-col-head {
+    background-color: #F8FAFC;
+    color: #334155;
+    font-weight: 600;
+    padding: 8px 5px;
+    text-align: center;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.heatmap-row-btn {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    font-weight: 600;
+    padding: 8px 10px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    border: 0;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.heatmap-row-btn:hover {
+    background-color: #F1F5F9;
+}
+
+.heatmap-row-btn.is-active {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.heatmap-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    padding: 7px 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.heat-0 {
+    background-color: #FFFFFF;
+    color: #CBD5E1;
+}
+
+.heat-1 {
+    background-color: #CCFBF1;
+    color: #115E59;
+}
+
+.heat-2 {
+    background-color: #5EEAD4;
+    color: #134E4A;
+}
+
+.heat-3 {
+    background-color: #14B8A6;
+    color: #FFFFFF;
+}
+
+.heat-4 {
+    background-color: #0F766E;
+    color: #FFFFFF;
+}
+
+.timeline {
+    position: relative;
+    border-left: 2px solid #CBD5E1;
+    margin-left: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.1rem;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: -1.62rem;
+    top: 0.28rem;
+    width: 0.68rem;
+    height: 0.68rem;
+    border-radius: 9999px;
+    background-color: #1D4ED8;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px #CBD5E1;
+}
+
+.timeline-dot-teal {
+    background-color: #0F766E;
+}
+
+/* Erişilebilirlik & Yazdırma */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    #scroll-progress,
+    nav,
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+    .hero-surface {
+        background: #0F172A !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .panel {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    #puanlama .timeline {
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+    #puanlama .timeline-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .dossier-card[hidden] {
+        display: block !important;
+        margin-bottom: 1.5rem;
+    }
+    section {
+        break-inside: auto;
+    }
+}

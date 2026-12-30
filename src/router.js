@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuth } from './stores/auth.js'
+import { useAuth, ensureAuthReady } from './stores/auth.js'
 
 const routes = [
   { path: '/giris', name: 'login', component: () => import('./pages/LoginPage.vue') },
@@ -25,7 +25,8 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  await ensureAuthReady()
   const { isLoggedIn, isAdmin, setRedirect } = useAuth()
   if (to.name === 'login' && isLoggedIn.value) {
     return '/'

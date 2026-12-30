@@ -2,9 +2,13 @@
 import { ref, reactive, computed } from 'vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
-import { projeler, projeBul, uyeBul, BUGUN } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk, renkler, basHarfler } from '../../lib/format.js'
 import EmptyState from '../EmptyState.vue'
+
+const { state: clubState, projeBul, uyeBul } = useClub()
+const projeler = computed(() => clubState.projeler)
+const BUGUN = new Date()
 
 const props = defineProps({
   gorevler: { type: Array, required: true },
@@ -18,12 +22,13 @@ const { isAdmin } = useAuth()
 const acikEpicler = ref({})
 const epicModal = ref(false)
 const yeniEpic = reactive({
-  proje: props.projectId || 'p1',
+  proje: props.projectId || '',
   baslik: '',
   renk: 'blue',
-  baslangic: '2026-12-20',
-  bitis: '2027-02-15'
+  baslangic: new Date().toISOString().slice(0, 10),
+  bitis: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
 })
+const epicHata = ref('')
 
 // Zaman ekseni: 1 Aralık 2026 – 31 Mart 2027 (4 ay)
 const baslangicMs = new Date('2026-12-01T00:00:00').getTime()
@@ -68,17 +73,27 @@ function epicAcKapat(id) {
   acikEpicler.value[id] = !acikEpicler.value[id]
 }
 
-function epicKaydet() {
+async function epicKaydet() {
+  epicHata.value = ''
   if (!yeniEpic.baslik.trim()) return
-  epicOlustur({
-    proje: props.projectId || yeniEpic.proje,
-    baslik: yeniEpic.baslik,
-    renk: yeniEpic.renk,
-    baslangic: yeniEpic.baslangic,
-    bitis: yeniEpic.bitis
-  })
-  yeniEpic.baslik = ''
-  epicModal.value = false
+  const hedefProje = props.projectId || yeniEpic.proje || projeler.value[0]?.id
+  if (!hedefProje) {
+    epicHata.value = 'Önce Projeler sayfasından bir proje oluşturmalısın.'
+    return
+  }
+  try {
+    await epicOlustur({
+      proje: hedefProje,
+      baslik: yeniEpic.baslik,
+      renk: yeniEpic.renk,
+      baslangic: yeniEpic.baslangic,
+      bitis: yeniEpic.bitis
+    })
+    yeniEpic.baslik = ''
+    epicModal.value = false
+  } catch (e) {
+    epicHata.value = e.message
+  }
 }
 </script>
 
@@ -287,6 +302,10 @@ function epicKaydet() {
             <input v-model="yeniEpic.bitis" type="date" class="input mt-1" required />
           </div>
         </div>
+
+        <p v-if="epicHata" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+          {{ epicHata }}
+        </p>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="btn-ghost" @click="epicModal = false">İptal</button>

@@ -3,8 +3,10 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site, memberNav, adminNav } from '../config/site.js'
 import { useAuth } from '../stores/auth.js'
+import { useClub } from '../stores/club.js'
 
 const { state, isAdmin, logout } = useAuth()
+const { state: clubState, sifirla: clubSifirla } = useClub()
 const route = useRoute()
 const router = useRouter()
 const base = import.meta.env.BASE_URL
@@ -22,8 +24,9 @@ watch(
   }
 )
 
-function doLogout() {
-  logout()
+async function doLogout() {
+  await logout()
+  clubSifirla()
   router.push('/giris')
 }
 </script>
@@ -33,7 +36,7 @@ function doLogout() {
     <div class="container-page h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-6">
         <RouterLink to="/" class="flex items-center gap-2 shrink-0">
-          <span class="font-display font-bold text-navy tracking-tight">{{ site.kulupAdi }}</span>
+          <span class="font-display font-bold text-navy tracking-tight">{{ clubState.ayarlar.kulupAdi || site.kulupAdi }}</span>
           <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-mono font-semibold uppercase text-slate-600">
             Panel
           </span>

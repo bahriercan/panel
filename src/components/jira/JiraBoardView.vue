@@ -2,8 +2,10 @@
 import { ref } from 'vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
-import { uyeBul } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk, renkler, basHarfler } from '../../lib/format.js'
+
+const { uyeBul } = useClub()
 
 defineProps({
   gorevler: { type: Array, required: true }

@@ -1,7 +1,13 @@
 <script setup>
-import { reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { useJira } from '../../stores/jira.js'
-import { projeler, uyeler } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
+
+const { state: clubState } = useClub()
+const projeler = computed(() => clubState.projeler)
+const uyeler = computed(() => clubState.uyeler)
+const hata = ref('')
+const kaydediliyor = ref(false)
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -32,7 +38,7 @@ watch(
   () => props.open,
   (acik) => {
     if (acik) {
-      form.proje = props.defaultProjectId !== null ? props.defaultProjectId : 'p1'
+      form.proje = props.defaultProjectId !== null ? props.defaultProjectId : (projeler.value[0]?.id || '')
       form.durum = props.defaultStatus || state.sutunlar[0]?.id || 'todo'
       form.sprint = props.defaultSprintId || ''
       form.epic = ''
@@ -51,29 +57,37 @@ const uygunEpicler = computed(() =>
   state.epicler.filter((e) => !form.proje || e.proje === form.proje)
 )
 
-function kaydet() {
+async function kaydet() {
   if (!form.baslik.trim()) return
-  const etiketler = form.etiketMetni
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+  hata.value = ''
+  kaydediliyor.value = true
+  try {
+    const etiketler = form.etiketMetni
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
 
-  const yeni = gorevOlustur({
-    proje: form.proje || null,
-    baslik: form.baslik,
-    aciklama: form.aciklama,
-    tur: form.tur,
-    oncelik: form.oncelik,
-    durum: form.durum,
-    sorumlu: form.sorumlu || null,
-    sprint: form.sprint || null,
-    epic: form.epic || null,
-    son_tarih: form.son_tarih,
-    puan: form.puan,
-    etiketler
-  })
-  emit('created', yeni)
-  emit('close')
+    const yeni = await gorevOlustur({
+      proje: form.proje || null,
+      baslik: form.baslik,
+      aciklama: form.aciklama,
+      tur: form.tur,
+      oncelik: form.oncelik,
+      durum: form.durum,
+      sorumlu: form.sorumlu || null,
+      sprint: form.sprint || null,
+      epic: form.epic || null,
+      son_tarih: form.son_tarih,
+      puan: form.puan,
+      etiketler
+    })
+    emit('created', yeni)
+    emit('close')
+  } catch (e) {
+    hata.value = e.message
+  } finally {
+    kaydediliyor.value = false
+  }
 }
 </script>
 

@@ -1,8 +1,5 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useJira } from '../../stores/jira.js'
-import { useAuth } from '../../stores/auth.js'
-import { projeler, uyeler } from '../../data/ornek.js'
 import EmptyState from '../EmptyState.vue'
 import JiraBoardView from './JiraBoardView.vue'
 import JiraBacklogView from './JiraBacklogView.vue'
@@ -10,14 +7,19 @@ import JiraRoadmapView from './JiraRoadmapView.vue'
 import JiraStatsView from './JiraStatsView.vue'
 import IssueDetailModal from './IssueDetailModal.vue'
 import IssueCreateModal from './IssueCreateModal.vue'
+import { useJira } from '../../stores/jira.js'
+import { useAuth } from '../../stores/auth.js'
+import { useClub } from '../../stores/club.js'
 
 const props = defineProps({
-  // Bir proje sayfasının içindeyse sabit proje ID'si gelir; genel Görevler sayfasındaysa null olur.
   projectId: { type: String, default: null }
 })
 
 const { state, gorevOncelikleri } = useJira()
 const { state: authState } = useAuth()
+const { state: clubState } = useClub()
+const projeler = computed(() => clubState.projeler)
+const uyeler = computed(() => clubState.uyeler)
 
 const gorunum = ref('pano') // 'pano' | 'backlog' | 'yol_haritasi' | 'istatistik'
 const arama = ref('')

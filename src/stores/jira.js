@@ -1,29 +1,59 @@
 import { reactive, computed } from 'vue'
-import {
-  projeler,
-  panoSutunlari as baslangicSutunlar,
-  gorevTurleri,
-  gorevOncelikleri,
-  sprintler as baslangicSprintler,
-  epicler as baslangicEpicler,
-  gorevler as baslangicGorevler,
-  BUGUN
-} from '../data/ornek.js'
+import { supabase } from '../lib/supabase.js'
 import { useAuth } from './auth.js'
 
-// Merkezi reaktif Jira / Görev store'u.
-// Supabase bağlandığında bu fonksiyonlar doğrudan tablolara (`issues`, `sprints`, `epics`, `board_columns`) yazacak.
+export const gorevTurleri = [
+  { id: 'gorev', ad: 'Görev', ikon: '☑', renk: 'blue' },
+  { id: 'donanim', ad: 'Donanım / Üretim', ikon: '⚙', renk: 'teal' },
+  { id: 'arastirma', ad: 'Araştırma', ikon: '🔬', renk: 'violet' },
+  { id: 'rapor', ad: 'Rapor', ikon: '📄', renk: 'amber' },
+  { id: 'hata', ad: 'Hata / Bug', ikon: '🐞', renk: 'rose' }
+]
+
+export const gorevOncelikleri = [
+  { id: 'acil', ad: 'Acil', sembol: '⬆⬆', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { id: 'yuksek', ad: 'Yüksek', sembol: '⬆', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { id: 'orta', ad: 'Orta', sembol: '═', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { id: 'dusuk', ad: 'Düşük', sembol: '⬇', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+]
+
+const varsayilanSutunlar = () => [
+  { id: 'todo', ad: 'Yapılacak', renk: 'slate', sira: 0, is_done: false },
+  { id: 'in_progress', ad: 'Devam Ediyor', renk: 'blue', sira: 1, is_done: false },
+  { id: 'review', ad: 'İnceleme / Test', renk: 'amber', sira: 2, is_done: false },
+  { id: 'done', ad: 'Tamamlandı', renk: 'teal', sira: 3, is_done: true }
+]
+
 const state = reactive({
-  sutunlar: baslangicSutunlar.map((s) => ({ ...s })),
-  sprintler: baslangicSprintler.map((s) => ({ ...s })),
-  epicler: baslangicEpicler.map((e) => ({ ...e })),
-  gorevler: baslangicGorevler.map((g) => ({
-    ...g,
-    etiketler: [...(g.etiketler || [])],
-    alt_gorevler: (g.alt_gorevler || []).map((sg) => ({ ...sg })),
-    yorumlar: (g.yorumlar || []).map((y) => ({ ...y }))
-  }))
+  yukleniyor: false,
+  hata: '',
+  sutunlar: varsayilanSutunlar(),
+  sprintler: [],
+  epicler: [],
+  gorevler: []
 })
+
+function issueSatirDonustur(row, altGorevler = [], yorumlar = []) {
+  return {
+    id: row.id,
+    kod: row.kod,
+    proje: row.project_id,
+    epic: row.epic_id,
+    sprint: row.sprint_id,
+    durum: row.column_id,
+    baslik: row.baslik,
+    aciklama: row.aciklama || '',
+    tur: row.tur || 'gorev',
+    oncelik: row.oncelik || 'orta',
+    sorumlu: row.sorumlu,
+    olusturan: row.olusturan,
+    son_tarih: row.son_tarih || '',
+    puan: Number(row.puan) || 3,
+    etiketler: Array.isArray(row.etiketler) ? row.etiketler : [],
+    alt_gorevler: altGorevler,
+    yorumlar
+  }
+}
 
 export function useJira() {
   const { state: authState, isAdmin } = useAuth()
@@ -35,7 +65,10 @@ export function useJira() {
   const epicBul = (id) => state.epicler.find((e) => e.id === id)
   const gorevBul = (id) => state.gorevler.find((g) => g.id === id)
 
-  const sonSutunId = computed(() => state.sutunlar[state.sutunlar.length - 1]?.id || 'done')
+  const sonSutunId = computed(() => {
+    const bitis = state.sutunlar.find((s) => s.is_done)
+    return bitis?.id || state.sutunlar[state.sutunlar.length - 1]?.id || 'done'
+  })
 
   function tamamlandiMi(gorev) {
     return gorev.durum === 'done' || gorev.durum === sonSutunId.value
@@ -43,196 +76,316 @@ export function useJira() {
 
   function geciktiMi(gorev) {
     if (!gorev.son_tarih || tamamlandiMi(gorev)) return false
-    const bugunStr = BUGUN.toISOString().slice(0, 10)
+    const bugunStr = new Date().toISOString().slice(0, 10)
     return gorev.son_tarih < bugunStr
   }
 
-  function yeniGorevKoduUret(projeId) {
-    const proje = projeler.find((p) => p.id === projeId)
-    const prefix = proje?.kod || 'KLP'
-    const mevcutSayilar = state.gorevler
-      .filter((g) => g.kod.startsWith(prefix + '-'))
-      .map((g) => parseInt(g.kod.split('-')[1], 10))
-      .filter((n) => !Number.isNaN(n))
-    const sonraki = mevcutSayilar.length ? Math.max(...mevcutSayilar) + 1 : 1
-    return `${prefix}-${sonraki}`
+  async function yukle() {
+    state.yukleniyor = true
+    state.hata = ''
+    try {
+      const [colRes, spRes, epRes, issRes, subRes, comRes] = await Promise.all([
+        supabase.from('board_columns').select('*').order('sira', { ascending: true }),
+        supabase.from('sprints').select('*').order('baslangic', { ascending: true }),
+        supabase.from('epics').select('*').order('baslangic', { ascending: true }),
+        supabase.from('issues').select('*').order('created_at', { ascending: false }),
+        supabase.from('issue_subtasks').select('*').order('sira', { ascending: true }),
+        supabase.from('issue_comments').select('*').order('created_at', { ascending: true })
+      ])
+
+      const [columns, sprints, epics, issues, subtasks, comments] = [
+        colRes,
+        spRes,
+        epRes,
+        issRes,
+        subRes,
+        comRes
+      ].map((result) => {
+        if (result.error) throw new Error(result.error.message)
+        return result.data
+      })
+
+      if (columns?.length) {
+        state.sutunlar = columns
+      } else {
+        state.sutunlar = varsayilanSutunlar()
+      }
+
+      state.sprintler = (sprints || []).map((s) => ({ ...s, proje: s.project_id }))
+      state.epicler = (epics || []).map((e) => ({ ...e, proje: e.project_id }))
+
+      const subList = subtasks || []
+      const comList = (comments || []).map((c) => ({ ...c, tarih: c.created_at }))
+
+      state.gorevler = (issues || []).map((row) =>
+        issueSatirDonustur(
+          row,
+          subList.filter((sg) => sg.issue_id === row.id),
+          comList.filter((cm) => cm.issue_id === row.id)
+        )
+      )
+    } catch (error) {
+      state.hata = error instanceof Error ? error.message : 'Görev verileri yüklenemedi.'
+    } finally {
+      state.yukleniyor = false
+    }
   }
 
-  // ---- Üyelerin yapabileceği işlemler ----
-  function gorevOlustur(veri) {
-    const olusturanId = authState.user?.id || 'u1'
-    const yeni = {
-      id: 'g-' + Date.now(),
-      kod: yeniGorevKoduUret(veri.proje || null),
-      proje: veri.proje || null,
-      epic: veri.epic || null,
-      sprint: veri.sprint || null,
-      baslik: veri.baslik.trim(),
-      aciklama: (veri.aciklama || '').trim(),
-      tur: veri.tur || 'gorev',
-      durum: veri.durum || state.sutunlar[0]?.id || 'todo',
-      oncelik: veri.oncelik || 'orta',
-      sorumlu: veri.sorumlu || null,
-      olusturan: olusturanId,
-      son_tarih: veri.son_tarih || '',
-      puan: Number(veri.puan) || 3,
-      etiketler: Array.isArray(veri.etiketler) ? veri.etiketler : [],
-      alt_gorevler: [],
-      yorumlar: []
-    }
+  function sifirla() {
+    state.hata = ''
+    state.sutunlar = varsayilanSutunlar()
+    state.sprintler = []
+    state.epicler = []
+    state.gorevler = []
+  }
+
+  // ---- Üye işlemleri ----
+  async function gorevOlustur(veri) {
+    const olusturanId = authState.user?.id || null
+    const { data, error } = await supabase
+      .from('issues')
+      .insert({
+        kod: '',
+        project_id: veri.proje || null,
+        sprint_id: veri.sprint || null,
+        epic_id: veri.epic || null,
+        column_id: veri.durum || state.sutunlar[0]?.id || 'todo',
+        baslik: veri.baslik.trim(),
+        aciklama: (veri.aciklama || '').trim(),
+        tur: veri.tur || 'gorev',
+        oncelik: veri.oncelik || 'orta',
+        sorumlu: veri.sorumlu || null,
+        olusturan: olusturanId,
+        son_tarih: veri.son_tarih || null,
+        puan: Number(veri.puan) || 3,
+        etiketler: Array.isArray(veri.etiketler) ? veri.etiketler : []
+      })
+      .select('*')
+      .single()
+
+    if (error) throw new Error(error.message)
+    const yeni = issueSatirDonustur(data, [], [])
     state.gorevler.unshift(yeni)
     return yeni
   }
 
-  function gorevGuncelle(id, yama) {
+  async function gorevGuncelle(id, yama) {
     const g = gorevBul(id)
     if (!g) return
+
+    const dbYama = { updated_at: new Date().toISOString() }
+    if ('proje' in yama) dbYama.project_id = yama.proje || null
+    if ('sprint' in yama) dbYama.sprint_id = yama.sprint || null
+    if ('epic' in yama) dbYama.epic_id = yama.epic || null
+    if ('durum' in yama) dbYama.column_id = yama.durum
+    if ('baslik' in yama) dbYama.baslik = yama.baslik
+    if ('aciklama' in yama) dbYama.aciklama = yama.aciklama
+    if ('tur' in yama) dbYama.tur = yama.tur
+    if ('oncelik' in yama) dbYama.oncelik = yama.oncelik
+    if ('sorumlu' in yama) dbYama.sorumlu = yama.sorumlu || null
+    if ('son_tarih' in yama) dbYama.son_tarih = yama.son_tarih || null
+    if ('puan' in yama) dbYama.puan = Number(yama.puan) || 0
+    if ('etiketler' in yama) dbYama.etiketler = yama.etiketler
+
     Object.assign(g, yama)
+    const { error } = await supabase.from('issues').update(dbYama).eq('id', id)
+    if (error) await yukle()
   }
 
-  function gorevTasi(id, yeniDurum, yeniSprint) {
-    const g = gorevBul(id)
-    if (!g) return
-    if (yeniDurum !== undefined) g.durum = yeniDurum
-    if (yeniSprint !== undefined) g.sprint = yeniSprint
+  async function gorevTasi(id, yeniDurum, yeniSprint) {
+    const yama = {}
+    if (yeniDurum !== undefined) yama.durum = yeniDurum
+    if (yeniSprint !== undefined) yama.sprint = yeniSprint
+    await gorevGuncelle(id, yama)
   }
 
-  function altGorevEkle(gorevId, baslik) {
+  async function altGorevEkle(gorevId, baslik) {
     const g = gorevBul(gorevId)
     if (!g || !baslik.trim()) return
-    g.alt_gorevler.push({
-      id: 'sg-' + Date.now(),
-      baslik: baslik.trim(),
-      tamam: false
-    })
+    const { data, error } = await supabase
+      .from('issue_subtasks')
+      .insert({
+        issue_id: gorevId,
+        baslik: baslik.trim(),
+        tamam: false,
+        sira: g.alt_gorevler.length
+      })
+      .select('*')
+      .single()
+    if (!error && data) g.alt_gorevler.push(data)
   }
 
-  function altGorevDegistir(gorevId, altId) {
+  async function altGorevDegistir(gorevId, altId) {
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
-    if (sg) sg.tamam = !sg.tamam
+    if (!sg) return
+    sg.tamam = !sg.tamam
+    await supabase.from('issue_subtasks').update({ tamam: sg.tamam }).eq('id', altId)
   }
 
-  function altGorevSil(gorevId, altId) {
+  async function altGorevSil(gorevId, altId) {
     const g = gorevBul(gorevId)
     if (!g) return
     g.alt_gorevler = g.alt_gorevler.filter((x) => x.id !== altId)
+    await supabase.from('issue_subtasks').delete().eq('id', altId)
   }
 
-  function yorumEkle(gorevId, metin) {
+  async function yorumEkle(gorevId, metin) {
     const g = gorevBul(gorevId)
     if (!g || !metin.trim()) return
-    g.yorumlar.push({
-      id: 'c-' + Date.now(),
-      yazar: authState.user?.id || 'u1',
-      yazar_ad: authState.user?.ad_soyad || 'Üye',
-      tarih: new Date().toISOString(),
-      metin: metin.trim()
-    })
-  }
-
-  // ---- Yalnızca Admin işlemleri ----
-  function yetkiKontrol() {
-    if (!isAdmin.value) {
-      throw new Error('Bu işlem için Admin yetkisi gerekiyor.')
+    const { data, error } = await supabase
+      .from('issue_comments')
+      .insert({
+        issue_id: gorevId,
+        yazar: authState.user?.id || null,
+        metin: metin.trim()
+      })
+      .select('*')
+      .single()
+    if (!error && data) {
+      g.yorumlar.push({ ...data, tarih: data.created_at, yazar_ad: authState.user?.ad_soyad })
     }
   }
 
-  function gorevSil(id) {
+  // ---- Admin işlemleri ----
+  function yetkiKontrol() {
+    if (!isAdmin.value) throw new Error('Bu işlem için Admin yetkisi gerekiyor.')
+  }
+
+  async function gorevSil(id) {
     yetkiKontrol()
+    const { error } = await supabase.from('issues').delete().eq('id', id)
+    if (error) throw new Error(error.message)
     state.gorevler = state.gorevler.filter((g) => g.id !== id)
   }
 
-  function sutunEkle(ad, renk = 'slate') {
+  async function sutunEkle(ad, renk = 'slate') {
     yetkiKontrol()
     if (!ad.trim()) return
-    const slug = 'col-' + Date.now()
-    state.sutunlar.push({ id: slug, ad: ad.trim(), renk })
+    const slug = 'col_' + Date.now()
+    const sira = state.sutunlar.length
+    const { data, error } = await supabase
+      .from('board_columns')
+      .insert({ id: slug, ad: ad.trim(), renk, sira, is_done: false })
+      .select('*')
+      .single()
+    if (!error && data) state.sutunlar.push(data)
   }
 
-  function sutunYenidenAdlandir(id, yeniAd) {
+  async function sutunYenidenAdlandir(id, yeniAd) {
     yetkiKontrol()
     const s = sutunBul(id)
-    if (s && yeniAd.trim()) s.ad = yeniAd.trim()
+    if (!s || !yeniAd.trim()) return
+    s.ad = yeniAd.trim()
+    await supabase.from('board_columns').update({ ad: s.ad }).eq('id', id)
   }
 
-  function sutunSirala(idx, yon) {
+  async function sutunSirala(idx, yon) {
     yetkiKontrol()
     const hedef = idx + yon
     if (hedef < 0 || hedef >= state.sutunlar.length) return
     const kopya = [...state.sutunlar]
     ;[kopya[idx], kopya[hedef]] = [kopya[hedef], kopya[idx]]
+    kopya.forEach((s, i) => {
+      s.sira = i
+    })
     state.sutunlar = kopya
+    await Promise.all(
+      kopya.map((s) => supabase.from('board_columns').update({ sira: s.sira }).eq('id', s.id))
+    )
   }
 
-  function sutunSil(id) {
+  async function sutunSil(id) {
     yetkiKontrol()
     if (state.sutunlar.length <= 1) return
     const yedekId = state.sutunlar.find((s) => s.id !== id)?.id
-    state.gorevler.forEach((g) => {
-      if (g.durum === id) g.durum = yedekId
-    })
-    state.sutunlar = state.sutunlar.filter((s) => s.id !== id)
+    await supabase.from('issues').update({ column_id: yedekId }).eq('column_id', id)
+    const { error } = await supabase.from('board_columns').delete().eq('id', id)
+    if (!error) {
+      state.gorevler.forEach((g) => {
+        if (g.durum === id) g.durum = yedekId
+      })
+      state.sutunlar = state.sutunlar.filter((s) => s.id !== id)
+    }
   }
 
-  function sprintOlustur(veri) {
+  async function sprintOlustur(veri) {
     yetkiKontrol()
-    const yeni = {
-      id: 'sp-' + Date.now(),
-      proje: veri.proje || 'p1',
-      ad: veri.ad.trim(),
-      hedef: (veri.hedef || '').trim(),
-      baslangic: veri.baslangic,
-      bitis: veri.bitis,
-      durum: 'planlandi'
-    }
+    if (!veri.proje) throw new Error('Sprint oluşturmak için önce bir proje seçmelisin.')
+    const { data, error } = await supabase
+      .from('sprints')
+      .insert({
+        project_id: veri.proje,
+        ad: veri.ad.trim(),
+        hedef: (veri.hedef || '').trim(),
+        baslangic: veri.baslangic,
+        bitis: veri.bitis,
+        durum: 'planlandi'
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    const yeni = { ...data, proje: data.project_id }
     state.sprintler.push(yeni)
     return yeni
   }
 
-  function sprintDurumGuncelle(id, yeniDurum) {
+  async function sprintDurumGuncelle(id, yeniDurum) {
     yetkiKontrol()
     const sp = sprintBul(id)
     if (!sp) return
+    const { error } = await supabase.from('sprints').update({ durum: yeniDurum }).eq('id', id)
+    if (error) throw new Error(error.message)
     sp.durum = yeniDurum
+
     if (yeniDurum === 'tamamlandi') {
-      // Tamamlanmamış görevleri Backlog'a geri taşı
-      state.gorevler.forEach((g) => {
-        if (g.sprint === id && !tamamlandiMi(g)) {
-          g.sprint = null
-        }
-      })
+      const acikIdler = state.gorevler
+        .filter((g) => g.sprint === id && !tamamlandiMi(g))
+        .map((g) => g.id)
+      if (acikIdler.length) {
+        await supabase.from('issues').update({ sprint_id: null }).in('id', acikIdler)
+        state.gorevler.forEach((g) => {
+          if (acikIdler.includes(g.id)) g.sprint = null
+        })
+      }
     }
   }
 
-  function sprintSil(id) {
+  async function sprintSil(id) {
     yetkiKontrol()
+    const { error } = await supabase.from('sprints').delete().eq('id', id)
+    if (error) throw new Error(error.message)
     state.gorevler.forEach((g) => {
       if (g.sprint === id) g.sprint = null
     })
     state.sprintler = state.sprintler.filter((s) => s.id !== id)
   }
 
-  function epicOlustur(veri) {
+  async function epicOlustur(veri) {
     yetkiKontrol()
-    const proje = projeler.find((p) => p.id === veri.proje)
-    const prefix = proje?.kod || 'KLP'
-    const sayi = state.epicler.filter((e) => e.proje === veri.proje).length + 1
-    const yeni = {
-      id: 'ep-' + Date.now(),
-      kod: `${prefix}-E${sayi}`,
-      proje: veri.proje || 'p1',
-      baslik: veri.baslik.trim(),
-      renk: veri.renk || 'blue',
-      baslangic: veri.baslangic,
-      bitis: veri.bitis
-    }
+    if (!veri.proje) throw new Error('Ana hedef (Epic) oluşturmak için önce bir proje seçmelisin.')
+    const { data, error } = await supabase
+      .from('epics')
+      .insert({
+        kod: '',
+        project_id: veri.proje,
+        baslik: veri.baslik.trim(),
+        renk: veri.renk || 'blue',
+        baslangic: veri.baslangic,
+        bitis: veri.bitis
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    const yeni = { ...data, proje: data.project_id }
     state.epicler.push(yeni)
     return yeni
   }
 
-  function epicSil(id) {
+  async function epicSil(id) {
     yetkiKontrol()
+    const { error } = await supabase.from('epics').delete().eq('id', id)
+    if (error) throw new Error(error.message)
     state.gorevler.forEach((g) => {
       if (g.epic === id) g.epic = null
     })
@@ -251,6 +404,8 @@ export function useJira() {
     gorevBul,
     tamamlandiMi,
     geciktiMi,
+    yukle,
+    sifirla,
     gorevOlustur,
     gorevGuncelle,
     gorevTasi,

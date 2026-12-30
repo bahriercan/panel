@@ -1,19 +1,65 @@
 import { reactive, computed } from 'vue'
-import { uyeler } from '../data/ornek.js'
+import { supabase, kullaniciAdiToEmail } from '../lib/supabase.js'
 
-// Oturum durumu. Supabase bağlandığında (`VITE_SUPABASE_URL`) gerçek kimlik doğrulama devreye girer.
-// Supabase bağlanana kadar önizleme oturumu açıktır (içeride yalnızca örnek veri bulunur).
 const state = reactive({
-  user: null, // { id, kullanici_adi, ad_soyad, rol: 'admin' | 'uye' }
+  user: null, // { id, kullanici_adi, ad_soyad, ekip, rol, aktif, must_change_password }
+  ready: false,
   redirectTo: null
 })
 
-const DEMO_KEY = 'gau-panel-onizleme-oturum'
-try {
-  const saved = sessionStorage.getItem(DEMO_KEY)
-  if (saved) state.user = JSON.parse(saved)
-} catch {
-  // sessionStorage kapalıysa yoksay
+let initPromise = null
+
+async function profilYukle(authUser) {
+  if (!authUser) {
+    state.user = null
+    return null
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, kullanici_adi, ad_soyad, ekip, rol, aktif, must_change_password')
+    .eq('id', authUser.id)
+    .maybeSingle()
+
+  if (error || !data) {
+    state.user = null
+    return null
+  }
+
+  if (!data.aktif) {
+    await supabase.auth.signOut()
+    state.user = null
+    throw new Error('Bu üye hesabı pasifleştirilmiş.')
+  }
+
+  state.user = data
+  return data
+}
+
+export function ensureAuthReady() {
+  if (initPromise) return initPromise
+  initPromise = (async () => {
+    try {
+      const { data } = await supabase.auth.getSession()
+      if (data?.session?.user) {
+        await profilYukle(data.session.user)
+      }
+    } catch {
+      state.user = null
+    } finally {
+      state.ready = true
+    }
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        state.user = null
+      } else if (!state.user || state.user.id !== session.user.id) {
+        profilYukle(session.user).catch(() => {
+          state.user = null
+        })
+      }
+    })
+  })()
+  return initPromise
 }
 
 export function useAuth() {
@@ -21,32 +67,46 @@ export function useAuth() {
   const isAdmin = computed(() => state.user?.rol === 'admin')
 
   async function login(kullaniciAdi, sifre) {
-    if (!kullaniciAdi || !sifre) throw new Error('Kullanıcı adı ve şifre gerekli.')
-    const eslesen = uyeler.find((u) => u.kullanici_adi.toLowerCase() === kullaniciAdi.toLowerCase())
-    if (eslesen && !eslesen.aktif) {
-      throw new Error('Bu üye hesabı pasifleştirilmiş.')
+    const email = kullaniciAdiToEmail(kullaniciAdi)
+    if (!email || !sifre) throw new Error('Kullanıcı adı ve şifre gerekli.')
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password: sifre
+    })
+
+    if (error) {
+      throw new Error('Kullanıcı adı veya şifre hatalı.')
     }
-    state.user = eslesen
-      ? { id: eslesen.id, kullanici_adi: eslesen.kullanici_adi, ad_soyad: eslesen.ad_soyad, rol: eslesen.rol }
-      : {
-          id: kullaniciAdi === 'admin' ? 'u1' : 'u-demo',
-          kullanici_adi: kullaniciAdi,
-          ad_soyad: kullaniciAdi === 'admin' ? 'Bahri Ercan' : kullaniciAdi,
-          rol: kullaniciAdi === 'admin' ? 'admin' : 'uye'
-        }
-    try {
-      sessionStorage.setItem(DEMO_KEY, JSON.stringify(state.user))
-    } catch {
-      // yoksay
+
+    const profil = await profilYukle(data.user)
+    if (!profil) {
+      await supabase.auth.signOut()
+      throw new Error('Üye profili bulunamadı. Lütfen SQL kurulumunun çalıştırıldığından emin olun.')
     }
+    return profil
   }
 
-  function logout() {
+  async function logout() {
+    await supabase.auth.signOut()
     state.user = null
-    try {
-      sessionStorage.removeItem(DEMO_KEY)
-    } catch {
-      // yoksay
+  }
+
+  async function changePassword(yeniSifre) {
+    if (!yeniSifre || yeniSifre.length < 6) {
+      throw new Error('Yeni şifre en az 6 karakter olmalıdır.')
+    }
+    const { error } = await supabase.auth.updateUser({ password: yeniSifre })
+    if (error) throw new Error(error.message)
+
+    if (state.user) {
+      const { error: dbErr } = await supabase
+        .from('profiles')
+        .update({ must_change_password: false })
+        .eq('id', state.user.id)
+      if (!dbErr) {
+        state.user.must_change_password = false
+      }
     }
   }
 
@@ -54,5 +114,14 @@ export function useAuth() {
     state.redirectTo = path
   }
 
-  return { state, isLoggedIn, isAdmin, login, logout, setRedirect }
+  return {
+    state,
+    isLoggedIn,
+    isAdmin,
+    login,
+    logout,
+    changePassword,
+    profilYukle,
+    setRedirect
+  }
 }

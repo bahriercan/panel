@@ -25,12 +25,6 @@ async function girisYap() {
     yukleniyor.value = false
   }
 }
-
-function hizliDoldur(kAdi) {
-  kullaniciAdi.value = kAdi
-  sifre.value = 'onizleme'
-  girisYap()
-}
 </script>
 
 <template>
@@ -82,27 +76,9 @@ function hizliDoldur(kAdi) {
           {{ yukleniyor ? 'Giriş yapılıyor…' : 'Panele giriş yap' }}
         </button>
 
-        <div class="pt-4 border-t border-slate-200 space-y-2">
-          <div class="text-[11px] font-mono uppercase tracking-wider text-amber-700 text-center">
-            Önizleme Modu (Örnek Veri)
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              class="btn-ghost !py-1.5 !px-2.5 !text-xs justify-center"
-              @click="hizliDoldur('admin')"
-            >
-              Admin önizle
-            </button>
-            <button
-              type="button"
-              class="btn-ghost !py-1.5 !px-2.5 !text-xs justify-center"
-              @click="hizliDoldur('zeynep.k')"
-            >
-              Üye önizle (zeynep.k)
-            </button>
-          </div>
-        </div>
+        <p class="text-[11px] text-slate-400 text-center pt-1">
+          Hesaplar yalnızca davetle oluşturulur. Şifre sıfırlama için kulüp yöneticisine başvur.
+        </p>
       </form>
 
       <div class="text-center">

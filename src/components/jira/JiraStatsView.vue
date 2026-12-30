@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useJira } from '../../stores/jira.js'
-import { uyeler, uyeBul } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk, basHarfler } from '../../lib/format.js'
+
+const { state: clubState, uyeBul } = useClub()
+const uyeler = computed(() => clubState.uyeler)
 
 const props = defineProps({
   gorevler: { type: Array, required: true }

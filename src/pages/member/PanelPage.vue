@@ -5,23 +5,19 @@ import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import IssueDetailModal from '../../components/jira/IssueDetailModal.vue'
 import { useAuth } from '../../stores/auth.js'
+import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
-import {
-  projeler,
-  etkinlikler,
-  turBul,
-  uyeBul
-} from '../../data/ornek.js'
 import { gunAy, saat, kisaTarih, renk } from '../../lib/format.js'
 
 const { state } = useAuth()
+const { state: clubState, turBul, uyeBul } = useClub()
 const { state: jiraState, sutunBul, oncelikBul, tamamlandiMi, geciktiMi, gorevTasi } = useJira()
 const base = import.meta.env.BASE_URL
 
 const seciliGorevId = ref(null)
 
 const yaklasanlar = computed(() =>
-  etkinlikler
+  clubState.etkinlikler
     .filter((e) => e.durum === 'planlandi')
     .sort((a, b) => new Date(a.baslangic) - new Date(b.baslangic))
     .slice(0, 4)
@@ -44,14 +40,14 @@ function hizliTamamla(g) {
 
 const shortcuts = computed(() => [
   { to: '/gorevler', title: 'Görevler & Pano', desc: 'Kanban, sprintler, yol haritası ve iş yükü', icon: '📋', count: jiraState.gorevler.filter((g) => !tamamlandiMi(g)).length },
-  { to: '/projeler', title: 'Projeler', desc: 'Proje bölümleri, dokümanlar ve dosyalar', icon: '🚀', count: projeler.length },
-  { to: '/takvim', title: 'Takvim', desc: 'Toplantılar ve tutanak arşivi', icon: '📅', count: etkinlikler.filter((e) => e.durum === 'planlandi').length },
+  { to: '/projeler', title: 'Projeler', desc: 'Proje bölümleri, dokümanlar ve dosyalar', icon: '🚀', count: clubState.projeler.length },
+  { to: '/takvim', title: 'Takvim', desc: 'Toplantılar ve tutanak arşivi', icon: '📅', count: clubState.etkinlikler.filter((e) => e.durum === 'planlandi').length },
   { href: 'analiz/', title: 'Analiz', desc: 'TEKNOFEST alan analizleri ve kaynaklar', icon: '📊', count: null }
 ])
 </script>
 
 <template>
-  <PageHeader eyebrow="Panel" :title="`Hoş geldin, ${state.user.ad_soyad}`" description="Kulübün güncel durumu tek bakışta." />
+  <PageHeader eyebrow="Panel" :title="`Hoş geldin, ${state.user?.ad_soyad || ''}`" description="Kulübün güncel durumu tek bakışta." />
   <div class="container-page pb-12 space-y-8">
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <template v-for="s in shortcuts" :key="s.title">
@@ -151,7 +147,7 @@ const shortcuts = computed(() => [
             </div>
           </div>
         </div>
-        <EmptyState v-else icon="✅" title="Açık görev yok" description="Tüm görevler tamamlandı." />
+        <EmptyState v-else icon="✅" title="Açık görev yok" description="Yeni görev oluşturmak için Görevler & Pano ekranını açabilirsin." />
       </div>
     </div>
 

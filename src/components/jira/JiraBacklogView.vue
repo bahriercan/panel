@@ -2,8 +2,11 @@
 import { ref, reactive, computed } from 'vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
-import { projeler, uyeBul, projeBul } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
 import { kisaTarih, basHarfler } from '../../lib/format.js'
+
+const { state: clubState, uyeBul, projeBul } = useClub()
+const projeler = computed(() => clubState.projeler)
 
 const props = defineProps({
   gorevler: { type: Array, required: true },
@@ -29,12 +32,13 @@ const { isAdmin } = useAuth()
 const kapaliBolumler = ref({})
 const sprintModal = ref(false)
 const yeniSprint = reactive({
-  proje: props.projectId || 'p1',
+  proje: props.projectId || '',
   ad: '',
   hedef: '',
-  baslangic: '2027-01-10',
-  bitis: '2027-01-24'
+  baslangic: new Date().toISOString().slice(0, 10),
+  bitis: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
 })
+const sprintHata = ref('')
 
 const gorunenSprintler = computed(() => {
   const sira = { aktif: 0, planlandi: 1, tamamlandi: 2 }
@@ -59,18 +63,28 @@ function bolumDegistir(key) {
   kapaliBolumler.value[key] = !kapaliBolumler.value[key]
 }
 
-function sprintKaydet() {
+async function sprintKaydet() {
+  sprintHata.value = ''
   if (!yeniSprint.ad.trim()) return
-  sprintOlustur({
-    proje: props.projectId || yeniSprint.proje,
-    ad: yeniSprint.ad,
-    hedef: yeniSprint.hedef,
-    baslangic: yeniSprint.baslangic,
-    bitis: yeniSprint.bitis
-  })
-  yeniSprint.ad = ''
-  yeniSprint.hedef = ''
-  sprintModal.value = false
+  const hedefProje = props.projectId || yeniSprint.proje || projeler.value[0]?.id
+  if (!hedefProje) {
+    sprintHata.value = 'Önce Projeler sayfasından bir proje oluşturmalısın.'
+    return
+  }
+  try {
+    await sprintOlustur({
+      proje: hedefProje,
+      ad: yeniSprint.ad,
+      hedef: yeniSprint.hedef,
+      baslangic: yeniSprint.baslangic,
+      bitis: yeniSprint.bitis
+    })
+    yeniSprint.ad = ''
+    yeniSprint.hedef = ''
+    sprintModal.value = false
+  } catch (e) {
+    sprintHata.value = e.message
+  }
 }
 
 const durumRozeti = {
@@ -330,6 +344,10 @@ const durumRozeti = {
             <input v-model="yeniSprint.bitis" type="date" class="input mt-1" required />
           </div>
         </div>
+
+        <p v-if="sprintHata" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+          {{ sprintHata }}
+        </p>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="btn-ghost" @click="sprintModal = false">İptal</button>

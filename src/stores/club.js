@@ -1,0 +1,508 @@
+import { reactive, computed } from 'vue'
+import { supabase } from '../lib/supabase.js'
+import { useAuth } from './auth.js'
+
+const varsayilanAyarlar = () => ({
+  kulupAdi: 'GAÜ Teknoloji Kulübü',
+  kisaAd: 'GAÜ',
+  slogan: 'Okulumuzun teknoloji kulübü ve TEKNOFEST takımı',
+  aciklama:
+    'Birlikte tasarlıyor, kodluyor ve üretiyoruz. TEKNOFEST yolculuğumuzu, toplantılarımızı ve çalışmalarımızı burada takip edebilirsiniz.',
+  hedefSezon: '2027',
+  sosyal: {
+    github: 'https://github.com/bahriercan',
+    instagram: 'https://instagram.com/gauteknolojikulubu',
+    eposta: 'gauteknolojikulubu@gmail.com'
+  }
+})
+
+function assertSuccess(result) {
+  if (result.error) throw new Error(result.error.message)
+  return result.data
+}
+
+const state = reactive({
+  yukleniyor: false,
+  yuklendi: false,
+  hata: '',
+  uyeler: [],
+  projeler: [], // [{ ...project, uyeler: [uuid, ...] }]
+  kategoriler: [],
+  etkinlikler: [], // [{ ...event, katilanlar: [uuid, ...] }]
+  dokumanlar: [], // [{ ...doc, dosyalar: [...] }]
+  duyurular: [],
+  galeri: [],
+  ayarlar: varsayilanAyarlar()
+})
+
+function slugUret(metin) {
+  return String(metin || '')
+    .toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function useClub() {
+  const { state: authState, isAdmin } = useAuth()
+
+  const etkinlikTurleri = computed(() =>
+    state.kategoriler.filter((k) => k.kapsam === 'etkinlik' && !k.arsiv).sort((a, b) => a.sira - b.sira)
+  )
+  const dokumanKlasorleri = computed(() =>
+    state.kategoriler.filter((k) => k.kapsam === 'dokuman' && !k.arsiv).sort((a, b) => a.sira - b.sira)
+  )
+  const duyuruKategorileri = computed(() =>
+    state.kategoriler.filter((k) => k.kapsam === 'duyuru' && !k.arsiv).sort((a, b) => a.sira - b.sira)
+  )
+
+  const uyeBul = (id) => state.uyeler.find((u) => u.id === id)
+  const projeBul = (id) => state.projeler.find((p) => p.id === id)
+  const turBul = (slug) => etkinlikTurleri.value.find((t) => t.slug === slug) || { ad: slug, renk: 'blue' }
+  const klasorBul = (slug) => dokumanKlasorleri.value.find((k) => k.slug === slug) || { ad: slug, renk: 'slate' }
+  const duyuruKategoriBul = (slug) => duyuruKategorileri.value.find((k) => k.slug === slug) || { ad: slug, renk: 'blue' }
+
+  async function yukle() {
+    state.yukleniyor = true
+    state.hata = ''
+    try {
+      const [
+        profRes,
+        projRes,
+        pmRes,
+        katRes,
+        evRes,
+        attRes,
+        docRes,
+        fileRes,
+        duyRes,
+        galRes,
+        setRes
+      ] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: true }),
+        supabase.from('projects').select('*').order('created_at', { ascending: false }),
+        supabase.from('project_members').select('*'),
+        supabase.from('categories').select('*').order('sira', { ascending: true }),
+        supabase.from('events').select('*').order('baslangic', { ascending: false }),
+        supabase.from('event_attendance').select('*'),
+        supabase.from('documents').select('*').order('created_at', { ascending: false }),
+        supabase.from('document_files').select('*').order('created_at', { ascending: true }),
+        supabase.from('announcements').select('*').order('tarih', { ascending: false }),
+        supabase.from('gallery').select('*').order('tarih', { ascending: false }),
+        supabase.from('site_settings').select('*').eq('anahtar', 'genel').maybeSingle()
+      ])
+
+      const [
+        profiles,
+        projects,
+        projectMembers,
+        categories,
+        events,
+        attendance,
+        documents,
+        documentFiles,
+        announcements,
+        gallery,
+        settings
+      ] = [profRes, projRes, pmRes, katRes, evRes, attRes, docRes, fileRes, duyRes, galRes, setRes]
+        .map(assertSuccess)
+
+      state.uyeler = profiles || []
+      const pmList = projectMembers || []
+      state.projeler = (projects || []).map((p) => ({
+        ...p,
+        uyeler: pmList.filter((m) => m.project_id === p.id).map((m) => m.user_id)
+      }))
+
+      state.kategoriler = categories || []
+
+      const attList = attendance || []
+      state.etkinlikler = (events || []).map((e) => ({
+        ...e,
+        proje: e.project_id,
+        tur: e.tur_slug,
+        katilanlar: attList.filter((a) => a.event_id === e.id).map((a) => a.user_id)
+      }))
+
+      const fileList = documentFiles || []
+      state.dokumanlar = (documents || []).map((d) => ({
+        ...d,
+        proje: d.project_id,
+        klasor: d.klasor_slug,
+        tarih: d.created_at,
+        link: d.harici_link,
+        dosyalar: fileList.filter((f) => f.document_id === d.id)
+      }))
+
+      state.duyurular = announcements || []
+      state.galeri = gallery || []
+
+      if (settings?.deger) {
+        state.ayarlar = {
+          ...varsayilanAyarlar(),
+          ...settings.deger,
+          sosyal: { ...varsayilanAyarlar().sosyal, ...(settings.deger.sosyal || {}) }
+        }
+      }
+      state.yuklendi = true
+    } catch (e) {
+      state.hata = e instanceof Error ? e.message : 'Veriler yüklenemedi.'
+    } finally {
+      state.yukleniyor = false
+    }
+  }
+
+  function sifirla() {
+    state.hata = ''
+    state.ayarlar = varsayilanAyarlar()
+    state.uyeler = []
+    state.projeler = []
+    state.kategoriler = []
+    state.etkinlikler = []
+    state.dokumanlar = []
+    state.duyurular = []
+    state.galeri = []
+    state.yuklendi = false
+  }
+
+  // ---- Projeler (Admin) ----
+  async function projeOlustur(veri) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin proje oluşturabilir.')
+    const kod = String(veri.kod || '').trim().toUpperCase()
+    const ad = String(veri.ad || '').trim()
+    const slug = slugUret(ad) + '-' + Date.now().toString().slice(-4)
+    const { data, error } = await supabase
+      .from('projects')
+      .insert({
+        kod,
+        slug,
+        ad,
+        alan: veri.alan || 'Genel',
+        sezon: Number(veri.sezon) || 2027,
+        durum: veri.durum || 'Aktif',
+        renk: veri.renk || 'blue',
+        ozet: (veri.ozet || '').trim(),
+        public: Boolean(veri.public),
+        created_by: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+
+    const uyeIdleri = Array.isArray(veri.uyeler) ? veri.uyeler : []
+    if (uyeIdleri.length) {
+      await supabase.from('project_members').insert(
+        uyeIdleri.map((uid) => ({ project_id: data.id, user_id: uid }))
+      )
+    }
+    const yeni = { ...data, uyeler: uyeIdleri }
+    state.projeler.unshift(yeni)
+    return yeni
+  }
+
+  async function projeGuncelle(id, yama) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin projeyi düzenleyebilir.')
+    const { uyeler: yeniUyeler, ...dbYama } = yama
+    if (Object.keys(dbYama).length) {
+      const { error } = await supabase.from('projects').update(dbYama).eq('id', id)
+      if (error) throw new Error(error.message)
+    }
+    if (Array.isArray(yeniUyeler)) {
+      await supabase.from('project_members').delete().eq('project_id', id)
+      if (yeniUyeler.length) {
+        await supabase
+          .from('project_members')
+          .insert(yeniUyeler.map((uid) => ({ project_id: id, user_id: uid })))
+      }
+    }
+    const idx = state.projeler.findIndex((p) => p.id === id)
+    if (idx !== -1) {
+      state.projeler[idx] = {
+        ...state.projeler[idx],
+        ...dbYama,
+        ...(Array.isArray(yeniUyeler) ? { uyeler: yeniUyeler } : {})
+      }
+    }
+  }
+
+  async function projeSil(id) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin proje silebilir.')
+    const { error } = await supabase.from('projects').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.projeler = state.projeler.filter((p) => p.id !== id)
+  }
+
+  // ---- Takvim & Tutanaklar (Tüm üyeler) ----
+  async function etkinlikOlustur(veri) {
+    const { data, error } = await supabase
+      .from('events')
+      .insert({
+        project_id: veri.proje || null,
+        tur_slug: veri.tur || 'toplanti',
+        baslik: veri.baslik.trim(),
+        baslangic: new Date(veri.baslangic).toISOString(),
+        bitis: veri.bitis ? new Date(veri.bitis).toISOString() : null,
+        yer: (veri.yer || '').trim(),
+        gorunurluk: veri.gorunurluk || 'ekip_ici',
+        durum: veri.durum || 'planlandi',
+        created_by: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+
+    const yeni = { ...data, proje: data.project_id, tur: data.tur_slug, katilanlar: [] }
+    state.etkinlikler.unshift(yeni)
+    return yeni
+  }
+
+  async function tutanakKaydet(eventId, veri) {
+    const kararlar = Array.isArray(veri.kararlar) ? veri.kararlar : []
+    const katilanlar = Array.isArray(veri.katilanlar) ? veri.katilanlar : []
+
+    const { error } = await supabase
+      .from('events')
+      .update({
+        durum: veri.durum || 'yapildi',
+        gorunurluk: veri.gorunurluk,
+        notlar: (veri.notlar || '').trim(),
+        kararlar,
+        public_ozet: (veri.public_ozet || '').trim(),
+        katilimci_sayisi: katilanlar.length
+      })
+      .eq('id', eventId)
+    if (error) throw new Error(error.message)
+
+    await supabase.from('event_attendance').delete().eq('event_id', eventId)
+    if (katilanlar.length) {
+      const { error: attErr } = await supabase
+        .from('event_attendance')
+        .insert(katilanlar.map((uid) => ({ event_id: eventId, user_id: uid })))
+      if (attErr) throw new Error(attErr.message)
+    }
+
+    const idx = state.etkinlikler.findIndex((e) => e.id === eventId)
+    if (idx !== -1) {
+      state.etkinlikler[idx] = {
+        ...state.etkinlikler[idx],
+        durum: veri.durum || 'yapildi',
+        gorunurluk: veri.gorunurluk,
+        notlar: (veri.notlar || '').trim(),
+        kararlar,
+        public_ozet: (veri.public_ozet || '').trim(),
+        katilimci_sayisi: katilanlar.length,
+        katilanlar
+      }
+    }
+  }
+
+  async function etkinlikSil(eventId) {
+    const { error } = await supabase.from('events').delete().eq('id', eventId)
+    if (error) throw new Error(error.message)
+    state.etkinlikler = state.etkinlikler.filter((e) => e.id !== eventId)
+  }
+
+  // ---- Dokümanlar & Storage Dosyaları ----
+  async function dokumanOlustur(veri, secilenDosyalar = []) {
+    const uid = authState.user?.id
+    const { data: doc, error } = await supabase
+      .from('documents')
+      .insert({
+        project_id: veri.proje || null,
+        klasor_slug: veri.klasor || 'raporlar',
+        baslik: veri.baslik.trim(),
+        ozet: (veri.ozet || '').trim(),
+        icerik_md: (veri.icerik_md || '').trim(),
+        harici_link: (veri.link || '').trim(),
+        yazar: uid
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+
+    const yuklenenler = []
+    for (const file of secilenDosyalar) {
+      const temizAd = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const storagePath = `${doc.id}/${Date.now()}_${temizAd}`
+      const { error: upErr } = await supabase.storage.from('club-files').upload(storagePath, file)
+      if (upErr) throw new Error(`Dosya yüklenemedi (${file.name}): ${upErr.message}`)
+
+      const { data: fRow, error: fErr } = await supabase
+        .from('document_files')
+        .insert({
+          document_id: doc.id,
+          storage_path: storagePath,
+          dosya_adi: file.name,
+          boyut_bytes: file.size,
+          yukleyen: uid
+        })
+        .select('*')
+        .single()
+      if (!fErr && fRow) yuklenenler.push(fRow)
+    }
+
+    const yeni = {
+      ...doc,
+      proje: doc.project_id,
+      klasor: doc.klasor_slug,
+      tarih: doc.created_at,
+      link: doc.harici_link,
+      dosyalar: yuklenenler
+    }
+    state.dokumanlar.unshift(yeni)
+    return yeni
+  }
+
+  async function dosyaIndirmeLinki(storagePath) {
+    const { data, error } = await supabase.storage.from('club-files').createSignedUrl(storagePath, 300)
+    if (error) throw new Error(error.message)
+    return data.signedUrl
+  }
+
+  async function dokumanSil(docId) {
+    const doc = state.dokumanlar.find((d) => d.id === docId)
+    if (doc?.dosyalar?.length) {
+      await supabase.storage
+        .from('club-files')
+        .remove(doc.dosyalar.map((f) => f.storage_path))
+    }
+    const { error } = await supabase.from('documents').delete().eq('id', docId)
+    if (error) throw new Error(error.message)
+    state.dokumanlar = state.dokumanlar.filter((d) => d.id !== docId)
+  }
+
+  // ---- Admin: Kategoriler, Duyurular, Galeri, Site Ayarları ----
+  async function kategoriEkle(kapsam, ad, renk) {
+    const slug = slugUret(ad) || 'kat-' + Date.now()
+    const sira = state.kategoriler.filter((k) => k.kapsam === kapsam).length
+    const { data, error } = await supabase
+      .from('categories')
+      .insert({ kapsam, slug, ad: ad.trim(), renk: renk || 'blue', sira })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    state.kategoriler.push(data)
+  }
+
+  async function kategoriSil(id) {
+    const { error } = await supabase.from('categories').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.kategoriler = state.kategoriler.filter((k) => k.id !== id)
+  }
+
+  async function duyuruEkle(veri) {
+    const { data, error } = await supabase
+      .from('announcements')
+      .insert({
+        kategori_slug: veri.kategori || 'duyuru',
+        baslik: veri.baslik.trim(),
+        ozet: (veri.ozet || '').trim(),
+        tarih: veri.tarih || new Date().toISOString().slice(0, 10),
+        public: true,
+        yazar: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    state.duyurular.unshift(data)
+  }
+
+  async function duyuruSil(id) {
+    const { error } = await supabase.from('announcements').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.duyurular = state.duyurular.filter((d) => d.id !== id)
+  }
+
+  async function galeriFotografYukle(baslik, tarih, file) {
+    const temizAd = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const storagePath = `galeri/${Date.now()}_${temizAd}`
+    const { error: upErr } = await supabase.storage.from('public-media').upload(storagePath, file)
+    if (upErr) throw new Error(upErr.message)
+
+    const { data: pub } = supabase.storage.from('public-media').getPublicUrl(storagePath)
+    const { data, error } = await supabase
+      .from('gallery')
+      .insert({
+        baslik: baslik.trim(),
+        tarih: tarih || new Date().toISOString().slice(0, 10),
+        gorsel_url: pub.publicUrl,
+        storage_path: storagePath,
+        public: true,
+        yukleyen: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    state.galeri.unshift(data)
+  }
+
+  async function galeriSil(item) {
+    if (item.storage_path) {
+      await supabase.storage.from('public-media').remove([item.storage_path])
+    }
+    const { error } = await supabase.from('gallery').delete().eq('id', item.id)
+    if (error) throw new Error(error.message)
+    state.galeri = state.galeri.filter((g) => g.id !== item.id)
+  }
+
+  async function siteAyarlariKaydet(yeniAyarlar) {
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert({ anahtar: 'genel', deger: yeniAyarlar, updated_at: new Date().toISOString() })
+    if (error) throw new Error(error.message)
+    state.ayarlar = { ...yeniAyarlar }
+  }
+
+  // ---- Admin: Üye Yönetimi (manage-member Edge Function) ----
+  async function uyeYonetimCagir(govde) {
+    const { data, error } = await supabase.functions.invoke('manage-member', {
+      body: govde
+    })
+    if (error) {
+      throw new Error(
+        error.message?.includes('Failed to send a request')
+          ? 'manage-member Edge Function henüz yayınlanmamış. Supabase Dashboard -> Edge Functions bölümünden yayınlayabilirsin.'
+          : error.message
+      )
+    }
+    if (data?.error) throw new Error(data.error)
+    await yukle()
+    return data
+  }
+
+  return {
+    state,
+    etkinlikTurleri,
+    dokumanKlasorleri,
+    duyuruKategorileri,
+    uyeBul,
+    projeBul,
+    turBul,
+    klasorBul,
+    duyuruKategoriBul,
+    yukle,
+    sifirla,
+    projeOlustur,
+    projeGuncelle,
+    projeSil,
+    etkinlikOlustur,
+    tutanakKaydet,
+    etkinlikSil,
+    dokumanOlustur,
+    dosyaIndirmeLinki,
+    dokumanSil,
+    kategoriEkle,
+    kategoriSil,
+    duyuruEkle,
+    duyuruSil,
+    galeriFotografYukle,
+    galeriSil,
+    siteAyarlariKaydet,
+    uyeYonetimCagir
+  }
+}

@@ -2,8 +2,12 @@
 import { ref, computed } from 'vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
-import { projeler, uyeler, uyeBul, projeBul } from '../../data/ornek.js'
+import { useClub } from '../../stores/club.js'
 import { kisaTarih, saat, renk, basHarfler } from '../../lib/format.js'
+
+const { state: clubState, uyeBul, projeBul } = useClub()
+const projeler = computed(() => clubState.projeler)
+const uyeler = computed(() => clubState.uyeler)
 
 const props = defineProps({
   gorevId: { type: String, default: null }

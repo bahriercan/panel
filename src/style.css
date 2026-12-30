@@ -4,7 +4,7 @@
 
 @layer components {
   .container-page {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
   .btn-primary {
     @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-[#5A81DB] hover:bg-[#486EC8] text-white text-sm font-semibold transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#5A81DB];

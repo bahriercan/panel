@@ -66,9 +66,13 @@ async function sifreGuncelle() {
 </script>
 
 <template>
-  <PageHeader eyebrow="Hesap" title="Profil" />
-  <div class="container-page pb-12 grid gap-6 lg:grid-cols-3">
-    <div class="card p-6 space-y-4 h-fit">
+  <PageHeader
+    eyebrow="Hesap"
+    title="Profil"
+    description="Hesap bilgilerin, dahil olduğun projeler ve üzerine atanan görevler."
+  />
+  <div class="container-page pb-12 grid gap-6 lg:grid-cols-12 items-start">
+    <div class="lg:col-span-4 card p-6 space-y-4">
       <div class="flex items-center gap-3.5">
         <span class="w-12 h-12 rounded-full bg-navy text-white font-display font-bold grid place-items-center text-base">
           {{ basHarfler(state.user?.ad_soyad) }}
@@ -95,7 +99,7 @@ async function sifreGuncelle() {
       </div>
 
       <div class="pt-3 border-t border-slate-200 space-y-2">
-        <button type="button" class="btn-ghost w-full justify-center" @click="modalAc">
+        <button type="button" class="btn-outline w-full justify-center" @click="modalAc">
           Şifre değiştir
         </button>
         <p v-if="sifreBasari" class="text-xs font-semibold text-emerald-700 text-center inline-flex items-center justify-center gap-1.5 w-full">
@@ -105,7 +109,7 @@ async function sifreGuncelle() {
       </div>
     </div>
 
-    <div class="lg:col-span-2 space-y-6">
+    <div class="lg:col-span-8 space-y-6">
       <div>
         <h2 class="font-display font-bold text-navy mb-3">Dahil olduğun projeler ({{ kullaniciProjeleri.length }})</h2>
         <div v-if="kullaniciProjeleri.length" class="grid gap-3 sm:grid-cols-2">

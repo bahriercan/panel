@@ -38,7 +38,10 @@ const state = reactive({
   teslimler: [],
   aktiviteler: [],
   bildirimler: [],
-  faz2Hazir: true
+  faz2Hazir: true,
+  copKutusu: [],
+  denetimLoglari: [],
+  faz3Hazir: true
 })
 
 function slugUret(metin) {
@@ -194,6 +197,8 @@ export function useClub() {
     state.teslimler = []
     state.aktiviteler = []
     state.bildirimler = []
+    state.copKutusu = []
+    state.denetimLoglari = []
     state.yuklendi = false
   }
 
@@ -392,12 +397,8 @@ export function useClub() {
   }
 
   async function dokumanSil(docId) {
-    const doc = state.dokumanlar.find((d) => d.id === docId)
-    if (doc?.dosyalar?.length) {
-      await supabase.storage
-        .from('club-files')
-        .remove(doc.dosyalar.map((f) => f.storage_path))
-    }
+    // Storage dosyaları çöpten geri yüklenebilsin diye burada silinmez;
+    // yalnızca Admin Çöp Kutusu'ndan "Kalıcı Sil" dediğinde temizlenir.
     const { error } = await supabase.from('documents').delete().eq('id', docId)
     if (error) throw new Error(error.message)
     state.dokumanlar = state.dokumanlar.filter((d) => d.id !== docId)
@@ -675,6 +676,79 @@ export function useClub() {
     URL.revokeObjectURL(url)
   }
 
+  // ---- Admin: Çöp Kutusu & Denetim Günlüğü ----
+  async function adminLoglariYukle() {
+    if (!isAdmin.value) return
+    const [trashRes, auditRes] = await Promise.all([
+      supabase
+        .from('trash_items')
+        .select('*')
+        .is('geri_yuklendi_at', null)
+        .order('silinme_zamani', { ascending: false }),
+      supabase
+        .from('audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(150)
+    ])
+
+    const tabloEksik =
+      trashRes?.error?.code === 'PGRST205' || auditRes?.error?.code === 'PGRST205'
+    state.faz3Hazir = !tabloEksik
+    if (!tabloEksik) {
+      if (!trashRes.error) state.copKutusu = trashRes.data || []
+      if (!auditRes.error) state.denetimLoglari = auditRes.data || []
+    }
+  }
+
+  async function copKutusundanGeriYukle(trashId) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin kayıt geri yükleyebilir.')
+    const { data, error } = await supabase.rpc('restore_trash_item', {
+      p_trash_id: trashId
+    })
+    if (error) throw new Error(error.message)
+    state.copKutusu = state.copKutusu.filter((x) => x.id !== trashId)
+    await Promise.all([adminLoglariYukle(), yukle()])
+    return data
+  }
+
+  async function copKutusundanKaliciSil(item) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin kalıcı silme yapabilir.')
+    if (item.tablo === 'documents' && item.iliskili_veri?.files?.length) {
+      const yollar = item.iliskili_veri.files
+        .map((f) => f.storage_path)
+        .filter(Boolean)
+      if (yollar.length) {
+        await supabase.storage.from('club-files').remove(yollar)
+      }
+    }
+    const { error } = await supabase.from('trash_items').delete().eq('id', item.id)
+    if (error) throw new Error(error.message)
+    state.copKutusu = state.copKutusu.filter((x) => x.id !== item.id)
+  }
+
+  async function copKutusunuBosalt() {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin çöp kutusunu boşaltabilir.')
+    const tumu = [...state.copKutusu]
+    const dosyaYollari = []
+    for (const item of tumu) {
+      if (item.tablo === 'documents' && item.iliskili_veri?.files?.length) {
+        for (const f of item.iliskili_veri.files) {
+          if (f.storage_path) dosyaYollari.push(f.storage_path)
+        }
+      }
+    }
+    if (dosyaYollari.length) {
+      await supabase.storage.from('club-files').remove(dosyaYollari)
+    }
+    const idler = tumu.map((x) => x.id)
+    if (idler.length) {
+      const { error } = await supabase.from('trash_items').delete().in('id', idler)
+      if (error) throw new Error(error.message)
+    }
+    state.copKutusu = []
+  }
+
   // ---- Admin: Üye Yönetimi (manage-member Edge Function) ----
   async function uyeYonetimCagir(govde) {
     const { data, error } = await supabase.functions.invoke('manage-member', {
@@ -731,6 +805,10 @@ export function useClub() {
     teslimSil,
     bildirimOkunduIsaretle,
     tumBildirimleriOkunduYap,
-    jsonYedekIndir
+    jsonYedekIndir,
+    adminLoglariYukle,
+    copKutusundanGeriYukle,
+    copKutusundanKaliciSil,
+    copKutusunuBosalt
   }
 }

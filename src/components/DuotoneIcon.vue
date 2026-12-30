@@ -261,6 +261,22 @@ defineProps({
       <polyline points="22 12 18 12 15 20 9 4 6 12 2 12" />
     </template>
 
+    <!-- Çöp Kutusu -->
+    <template v-else-if="name === 'trash'">
+      <path d="M5 7h14l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5L5 7z" fill="currentColor" fill-opacity="0.18" />
+      <line x1="3.5" y1="7" x2="20.5" y2="7" />
+      <path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+    </template>
+
+    <!-- Geri Yükle (Restore) -->
+    <template v-else-if="name === 'restore'">
+      <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12" stroke="none" />
+      <polyline points="4 10 4 5 9 5" />
+      <path d="M4.6 10a8 8 0 1 1-.6 4" />
+    </template>
+
     <!-- Kontroller: Kapat & Yön Okları -->
     <template v-else-if="name === 'close'">
       <line x1="18" y1="6" x2="6" y2="18" />

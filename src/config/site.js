@@ -20,5 +20,6 @@ export const memberNav = [
 export const adminNav = [
   { to: '/admin/icerik', label: 'Vitrin İçeriği & Ayarlar' },
   { to: '/admin/kategoriler', label: 'Kategoriler' },
-  { to: '/admin/uyeler', label: 'Üyeler' }
+  { to: '/admin/uyeler', label: 'Üyeler' },
+  { to: '/admin/loglar', label: 'Çöp Kutusu & Loglar' }
 ]

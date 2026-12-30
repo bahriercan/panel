@@ -35,6 +35,7 @@ const sayfaKisayollari = computed(() => {
     temel.push(
       { id: 'nav-icerik', grup: 'Yönetim', ikon: 'megaphone', baslik: 'Vitrin İçeriği & Site Ayarları', alt: 'Duyuru, galeri ve kulüp bilgileri', yol: '/admin/icerik' },
       { id: 'nav-uyeler', grup: 'Yönetim', ikon: 'users', baslik: 'Üye Yönetimi', alt: 'Yeni üye daveti ve şifre sıfırlama', yol: '/admin/uyeler' },
+      { id: 'nav-loglar', grup: 'Yönetim', ikon: 'trash', baslik: 'Çöp Kutusu & Değişiklik Günlüğü', alt: 'Silinenleri geri yükle ve tüm logları incele', yol: '/admin/loglar' },
       { id: 'act-backup', grup: 'Yönetim', ikon: 'download', baslik: 'Veritabanı Yedeğini İndir (.json)', alt: 'Tüm tabloları tek dosyada yedekle', aksiyon: 'backup' }
     )
   }

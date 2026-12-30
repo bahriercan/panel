@@ -17,6 +17,7 @@ const routes = [
   { path: '/admin/icerik', component: () => import('./pages/admin/IcerikPage.vue'), meta: { auth: true, admin: true } },
   { path: '/admin/kategoriler', component: () => import('./pages/admin/KategorilerPage.vue'), meta: { auth: true, admin: true } },
   { path: '/admin/uyeler', component: () => import('./pages/admin/UyelerPage.vue'), meta: { auth: true, admin: true } },
+  { path: '/admin/loglar', component: () => import('./pages/admin/LoglarTrashPage.vue'), meta: { auth: true, admin: true } },
 
   { path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), meta: { auth: true } }
 ]

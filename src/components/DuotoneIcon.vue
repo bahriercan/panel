@@ -212,6 +212,55 @@ defineProps({
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </template>
 
+    <!-- Bildirim Zili -->
+    <template v-else-if="name === 'bell'">
+      <path d="M18 9A6 6 0 0 0 6 9c0 6-2.5 8-2.5 8h17S18 15 18 9z" fill="currentColor" fill-opacity="0.22" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </template>
+
+    <!-- Arama Büyüteci (Cmd+K) -->
+    <template v-else-if="name === 'search'">
+      <circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity="0.18" />
+      <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
+    </template>
+
+    <!-- Envanter Kutusu (3B Kutu) -->
+    <template v-else-if="name === 'box'">
+      <polygon points="12 2.5 20.5 7.2 12 12 3.5 7.2" fill="currentColor" fill-opacity="0.24" stroke="none" />
+      <polygon points="12 12 20.5 7.2 20.5 16.8 12 21.5" fill="currentColor" fill-opacity="0.14" stroke="none" />
+      <path d="M20.5 7.2L12 2.5 3.5 7.2v9.6L12 21.5l8.5-4.7V7.2z" />
+      <polyline points="3.5 7.2 12 12 20.5 7.2" />
+      <line x1="12" y1="21.5" x2="12" y2="12" />
+    </template>
+
+    <!-- Bütçe / Cüzdan -->
+    <template v-else-if="name === 'wallet'">
+      <rect x="3" y="6" width="18" height="14" rx="2.2" fill="currentColor" fill-opacity="0.18" />
+      <path d="M16 13h5v3h-5a1.5 1.5 0 0 1 0-3z" fill="currentColor" fill-opacity="0.28" />
+      <path d="M6 6l10-2.5v2.5" />
+    </template>
+
+    <!-- Geri Sayım / Bayrak / Hedef -->
+    <template v-else-if="name === 'timer'">
+      <circle cx="12" cy="13" r="8" fill="currentColor" fill-opacity="0.18" />
+      <polyline points="12 9 12 13 15 14.5" />
+      <line x1="9.5" y1="2.5" x2="14.5" y2="2.5" />
+    </template>
+
+    <!-- İndir (.ics / .json yedek) -->
+    <template v-else-if="name === 'download'">
+      <rect x="4" y="15" width="16" height="5" rx="1.5" fill="currentColor" fill-opacity="0.18" stroke="none" />
+      <path d="M21 15v4a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19v-4" />
+      <polyline points="7.5 10.5 12 15 16.5 10.5" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </template>
+
+    <!-- Aktivite Akışı -->
+    <template v-else-if="name === 'activity'">
+      <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14" stroke="none" />
+      <polyline points="22 12 18 12 15 20 9 4 6 12 2 12" />
+    </template>
+
     <!-- Kontroller: Kapat & Yön Okları -->
     <template v-else-if="name === 'close'">
       <line x1="18" y1="6" x2="6" y2="18" />

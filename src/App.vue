@@ -1,11 +1,14 @@
 <script setup>
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from './stores/auth.js'
 import { useClub } from './stores/club.js'
 import { useJira } from './stores/jira.js'
 import PanelHeader from './components/PanelHeader.vue'
 import ForcePasswordModal from './components/ForcePasswordModal.vue'
+import CommandPaletteModal from './components/CommandPaletteModal.vue'
+
+const aramaAcik = ref(false)
 
 const route = useRoute()
 const router = useRouter()
@@ -48,7 +51,7 @@ async function hizliCikis() {
 
 <template>
   <div class="min-h-screen flex flex-col bg-[#EEF2F7]">
-    <PanelHeader v-if="isLoggedIn" />
+    <PanelHeader v-if="isLoggedIn" @open-search="aramaAcik = true" />
     <main class="flex-1 flex flex-col">
       <div v-if="isLoggedIn && (clubState.yukleniyor || jiraState.yukleniyor || clubState.hata || jiraState.hata)" class="container-page pt-6">
         <div
@@ -92,6 +95,11 @@ async function hizliCikis() {
       </svg>
     </button>
 
+    <CommandPaletteModal
+      :open="aramaAcik"
+      @close="aramaAcik = false"
+      @toggle="aramaAcik = !aramaAcik"
+    />
     <ForcePasswordModal />
   </div>
 </template>

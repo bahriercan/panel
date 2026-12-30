@@ -169,9 +169,6 @@ function yeniSutunKaydet() {
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-600" title="Efor puanı">
-                  {{ g.puan }}p
-                </span>
                 <span
                   v-if="g.sorumlu && uyeBul(g.sorumlu)"
                   :title="uyeBul(g.sorumlu).ad_soyad"

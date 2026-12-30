@@ -20,11 +20,11 @@ const ozet = computed(() => {
   const tamam = props.gorevler.filter((g) => tamamlandiMi(g)).length
   const geciken = props.gorevler.filter((g) => geciktiMi(g)).length
   const acilAcik = props.gorevler.filter((g) => !tamamlandiMi(g) && (g.oncelik === 'acil' || g.oncelik === 'yuksek')).length
-  const toplamPuan = props.gorevler.reduce((s, g) => s + (Number(g.puan) || 0), 0)
-  const tamamPuan = props.gorevler.filter((g) => tamamlandiMi(g)).reduce((s, g) => s + (Number(g.puan) || 0), 0)
+  const toplamAlt = props.gorevler.reduce((s, g) => s + (g.alt_gorevler?.length || 0), 0)
+  const tamamAlt = props.gorevler.reduce((s, g) => s + (g.alt_gorevler?.filter((x) => x.tamam).length || 0), 0)
   const yuzde = toplam ? Math.round((tamam / toplam) * 100) : 0
 
-  return { toplam, tamam, geciken, acilAcik, toplamPuan, tamamPuan, yuzde }
+  return { toplam, tamam, geciken, acilAcik, toplamAlt, tamamAlt, yuzde }
 })
 
 const uyeIsYuku = computed(() => {
@@ -34,8 +34,7 @@ const uyeIsYuku = computed(() => {
     const tamam = isler.filter((g) => tamamlandiMi(g)).length
     const acik = isler.length - tamam
     const geciken = isler.filter((g) => geciktiMi(g)).length
-    const puan = isler.filter((g) => !tamamlandiMi(g)).reduce((s, g) => s + (Number(g.puan) || 0), 0)
-    return { uye: u, toplam: isler.length, tamam, acik, geciken, puan }
+    return { uye: u, toplam: isler.length, tamam, acik, geciken }
   })
   return satirlar.sort((a, b) => b.acik - a.acik || b.toplam - a.toplam)
 })
@@ -66,11 +65,11 @@ const gecikenVeYaklasanlar = computed(() =>
       </div>
 
       <div class="card p-5">
-        <div class="text-xs text-slate-500">Efor puanı (Story Points)</div>
+        <div class="text-xs text-slate-500">Alt görevler (Checklist)</div>
         <div class="mt-1 text-2xl font-display font-bold text-navy">
-          {{ ozet.tamamPuan }} <span class="text-sm font-normal text-slate-400">/ {{ ozet.toplamPuan }} puan</span>
+          {{ ozet.tamamAlt }} <span class="text-sm font-normal text-slate-400">/ {{ ozet.toplamAlt }} adım</span>
         </div>
-        <div class="mt-1 text-xs text-slate-400">Tamamlanan iş yükü hacmi</div>
+        <div class="mt-1 text-xs text-slate-400">Tamamlanan alt kontrol maddeleri</div>
       </div>
 
       <div class="card p-5" :class="ozet.geciken ? 'border-rose-200 bg-rose-50/30' : ''">
@@ -96,7 +95,7 @@ const gecikenVeYaklasanlar = computed(() =>
         <div class="flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-navy">Üye Bazlı İş Yükü Dağılımı</h3>
-            <p class="text-xs text-slate-500">Kimin üzerinde kaç açık görev ve efor puanı olduğu.</p>
+            <p class="text-xs text-slate-500">Kimin üzerinde kaç açık ve tamamlanan görev olduğu.</p>
           </div>
           <div class="flex items-center gap-3 text-[11px] text-slate-500">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-blue-500 inline-block"></span> Açık</span>
@@ -118,7 +117,7 @@ const gecikenVeYaklasanlar = computed(() =>
                 <span v-if="row.geciken" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">
                   {{ row.geciken }} geciken
                 </span>
-                <span class="text-slate-600">{{ row.acik }} açık ({{ row.puan }}p)</span>
+                <span class="text-slate-600">{{ row.acik }} açık</span>
                 <span class="text-slate-400">/ {{ row.toplam }} toplam</span>
               </div>
             </div>

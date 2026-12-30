@@ -9,6 +9,7 @@ const routes = [
   { path: '/gorevler', component: () => import('./pages/member/GorevlerPage.vue'), meta: { auth: true } },
   { path: '/projeler', component: () => import('./pages/member/ProjelerPage.vue'), meta: { auth: true } },
   { path: '/takvim', component: () => import('./pages/member/TakvimPage.vue'), meta: { auth: true } },
+  { path: '/envanter', component: () => import('./pages/member/EnvanterButcePage.vue'), meta: { auth: true } },
   { path: '/genel', component: () => import('./pages/member/GenelPage.vue'), meta: { auth: true } },
   { path: '/profil', component: () => import('./pages/member/ProfilPage.vue'), meta: { auth: true } },
 

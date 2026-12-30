@@ -32,7 +32,13 @@ const state = reactive({
   dokumanlar: [], // [{ ...doc, dosyalar: [...] }]
   duyurular: [],
   galeri: [],
-  ayarlar: varsayilanAyarlar()
+  ayarlar: varsayilanAyarlar(),
+  envanter: [],
+  butce: [],
+  teslimler: [],
+  aktiviteler: [],
+  bildirimler: [],
+  faz2Hazir: true
 })
 
 function slugUret(metin) {
@@ -82,7 +88,12 @@ export function useClub() {
         fileRes,
         duyRes,
         galRes,
-        setRes
+        setRes,
+        invRes,
+        budRes,
+        milRes,
+        actRes,
+        notRes
       ] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: true }),
         supabase.from('projects').select('*').order('created_at', { ascending: false }),
@@ -94,7 +105,12 @@ export function useClub() {
         supabase.from('document_files').select('*').order('created_at', { ascending: true }),
         supabase.from('announcements').select('*').order('tarih', { ascending: false }),
         supabase.from('gallery').select('*').order('tarih', { ascending: false }),
-        supabase.from('site_settings').select('*').eq('anahtar', 'genel').maybeSingle()
+        supabase.from('site_settings').select('*').eq('anahtar', 'genel').maybeSingle(),
+        supabase.from('inventory_items').select('*').order('created_at', { ascending: false }),
+        supabase.from('budget_entries').select('*').order('tarih', { ascending: false }),
+        supabase.from('milestones').select('*').order('hedef_tarih', { ascending: true }),
+        supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(25),
+        supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(30)
       ])
 
       const [
@@ -141,6 +157,12 @@ export function useClub() {
 
       state.duyurular = announcements || []
       state.galeri = gallery || []
+      state.envanter = invRes?.data || []
+      state.butce = budRes?.data || []
+      state.teslimler = milRes?.data || []
+      state.aktiviteler = actRes?.data || []
+      state.bildirimler = notRes?.data || []
+      state.faz2Hazir = !invRes?.error || invRes.error.code !== 'PGRST205'
 
       if (settings?.deger) {
         state.ayarlar = {
@@ -167,6 +189,11 @@ export function useClub() {
     state.dokumanlar = []
     state.duyurular = []
     state.galeri = []
+    state.envanter = []
+    state.butce = []
+    state.teslimler = []
+    state.aktiviteler = []
+    state.bildirimler = []
     state.yuklendi = false
   }
 
@@ -458,6 +485,196 @@ export function useClub() {
     state.ayarlar = { ...yeniAyarlar }
   }
 
+  // ---- Envanter & Zimmet ----
+  async function envanterEkle(veri) {
+    const { data, error } = await supabase
+      .from('inventory_items')
+      .insert({
+        ad: veri.ad.trim(),
+        kategori: veri.kategori || 'Elektronik',
+        adet: Math.max(0, Number(veri.adet) || 1),
+        durum: veri.durum || 'atolyede',
+        project_id: veri.proje || null,
+        zimmetli_uye: veri.zimmetli_uye || null,
+        konum_not: (veri.konum_not || '').trim(),
+        birim_fiyat: Math.max(0, Number(veri.birim_fiyat) || 0),
+        created_by: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) {
+      throw new Error(
+        error.code === 'PGRST205'
+          ? 'Lütfen 002_pro_features.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+          : error.message
+      )
+    }
+    state.envanter.unshift(data)
+    return data
+  }
+
+  async function envanterGuncelle(id, yama) {
+    const { data, error } = await supabase
+      .from('inventory_items')
+      .update({ ...yama, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    const idx = state.envanter.findIndex((x) => x.id === id)
+    if (idx !== -1 && data) state.envanter[idx] = data
+  }
+
+  async function envanterSil(id) {
+    const { error } = await supabase.from('inventory_items').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.envanter = state.envanter.filter((x) => x.id !== id)
+  }
+
+  // ---- Bütçe & Harcamalar ----
+  async function butceKaydiEkle(veri) {
+    const { data, error } = await supabase
+      .from('budget_entries')
+      .insert({
+        tur: veri.tur === 'gelir' ? 'gelir' : 'gider',
+        baslik: veri.baslik.trim(),
+        kategori: veri.kategori || 'Malzeme',
+        tutar: Math.max(0, Number(veri.tutar) || 0),
+        tarih: veri.tarih || new Date().toISOString().slice(0, 10),
+        project_id: veri.proje || null,
+        notlar: (veri.notlar || '').trim(),
+        created_by: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) {
+      throw new Error(
+        error.code === 'PGRST205'
+          ? 'Lütfen 002_pro_features.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+          : error.message
+      )
+    }
+    state.butce.unshift(data)
+    return data
+  }
+
+  async function butceKaydiSil(id) {
+    const { error } = await supabase.from('budget_entries').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.butce = state.butce.filter((x) => x.id !== id)
+  }
+
+  // ---- TEKNOFEST Kritik Teslimler (ÖTR / KTR / Video / Final) ----
+  async function teslimEkle(veri) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin yeni teslim hedefi ekleyebilir.')
+    const { data, error } = await supabase
+      .from('milestones')
+      .insert({
+        baslik: veri.baslik.trim(),
+        asama_kodu: (veri.asama_kodu || 'OTR').trim().toUpperCase(),
+        project_id: veri.proje || null,
+        hedef_tarih: new Date(veri.hedef_tarih).toISOString(),
+        ilerleme: Math.min(100, Math.max(0, Number(veri.ilerleme) || 0)),
+        durum: 'aktif',
+        notlar: (veri.notlar || '').trim(),
+        created_by: authState.user?.id || null
+      })
+      .select('*')
+      .single()
+    if (error) {
+      throw new Error(
+        error.code === 'PGRST205'
+          ? 'Lütfen 002_pro_features.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+          : error.message
+      )
+    }
+    state.teslimler.push(data)
+    state.teslimler.sort((a, b) => new Date(a.hedef_tarih) - new Date(b.hedef_tarih))
+    return data
+  }
+
+  async function teslimGuncelle(id, yama) {
+    const { data, error } = await supabase
+      .from('milestones')
+      .update(yama)
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    const idx = state.teslimler.findIndex((x) => x.id === id)
+    if (idx !== -1 && data) state.teslimler[idx] = data
+  }
+
+  async function teslimSil(id) {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin teslim hedefini silebilir.')
+    const { error } = await supabase.from('milestones').delete().eq('id', id)
+    if (error) throw new Error(error.message)
+    state.teslimler = state.teslimler.filter((x) => x.id !== id)
+  }
+
+  // ---- Bildirimler ----
+  async function bildirimOkunduIsaretle(id) {
+    const item = state.bildirimler.find((b) => b.id === id)
+    if (item) item.okundu = true
+    await supabase.from('notifications').update({ okundu: true }).eq('id', id)
+  }
+
+  async function tumBildirimleriOkunduYap() {
+    const okunmamisIds = state.bildirimler.filter((b) => !b.okundu).map((b) => b.id)
+    state.bildirimler.forEach((b) => {
+      b.okundu = true
+    })
+    if (okunmamisIds.length) {
+      await supabase.from('notifications').update({ okundu: true }).in('id', okunmamisIds)
+    }
+  }
+
+  // ---- Admin: Veritabanı Tam JSON Yedeği ----
+  async function jsonYedekIndir() {
+    if (!isAdmin.value) throw new Error('Yalnızca Admin veritabanı yedeği indirebilir.')
+    const tablolar = [
+      'site_settings',
+      'categories',
+      'profiles',
+      'projects',
+      'project_members',
+      'board_columns',
+      'sprints',
+      'epics',
+      'issues',
+      'issue_subtasks',
+      'issue_comments',
+      'events',
+      'event_attendance',
+      'documents',
+      'document_files',
+      'announcements',
+      'gallery',
+      'inventory_items',
+      'budget_entries',
+      'milestones'
+    ]
+    const sonuclar = await Promise.all(tablolar.map((t) => supabase.from(t).select('*')))
+    const veri = {}
+    tablolar.forEach((t, idx) => {
+      veri[t] = sonuclar[idx]?.data || []
+    })
+    const paket = {
+      kulup: state.ayarlar.kulupAdi,
+      alinma_zamani: new Date().toISOString(),
+      tablolar: veri
+    }
+    const blob = new Blob([JSON.stringify(paket, null, 2)], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `gautech-yedek-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   // ---- Admin: Üye Yönetimi (manage-member Edge Function) ----
   async function uyeYonetimCagir(govde) {
     const { data, error } = await supabase.functions.invoke('manage-member', {
@@ -503,6 +720,17 @@ export function useClub() {
     galeriFotografYukle,
     galeriSil,
     siteAyarlariKaydet,
-    uyeYonetimCagir
+    uyeYonetimCagir,
+    envanterEkle,
+    envanterGuncelle,
+    envanterSil,
+    butceKaydiEkle,
+    butceKaydiSil,
+    teslimEkle,
+    teslimGuncelle,
+    teslimSil,
+    bildirimOkunduIsaretle,
+    tumBildirimleriOkunduYap,
+    jsonYedekIndir
   }
 }

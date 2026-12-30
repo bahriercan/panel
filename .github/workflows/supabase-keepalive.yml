@@ -1,0 +1,21 @@
+name: Supabase Uyku Engelleyici (Keep-Alive)
+
+on:
+  schedule:
+    # Her Pazartesi ve Perşembe 08:15 UTC'de çalışır (7 günlük ücretsiz plan uykusunu engeller)
+    - cron: '15 8 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase REST API okuma kontrolü
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://aatvuhalhnrperjrnipd.supabase.co/rest/v1/site_settings?select=anahtar&limit=1" \
+            -H "apikey: sb_publishable_LwJQ7z0EcDHBQTUi5XlYxw_TeYNVEuQ")
+          echo "Supabase HTTP durum kodu: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            exit 1
+          fi

@@ -364,26 +364,14 @@ function silVeKapat() {
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="font-semibold text-slate-600">Son tarih</label>
-              <input
-                type="date"
-                :value="gorev.son_tarih"
-                class="input mt-1 !py-1.5 !text-xs"
-                @change="gorevGuncelle(gorev.id, { son_tarih: $event.target.value })"
-              />
-            </div>
-            <div>
-              <label class="font-semibold text-slate-600">Efor puanı</label>
-              <select
-                :value="gorev.puan"
-                class="input mt-1 !py-1.5 !text-xs font-mono"
-                @change="gorevGuncelle(gorev.id, { puan: Number($event.target.value) })"
-              >
-                <option v-for="pt in [1, 2, 3, 5, 8, 13]" :key="pt" :value="pt">{{ pt }} puan</option>
-              </select>
-            </div>
+          <div>
+            <label class="font-semibold text-slate-600">Son tarih</label>
+            <input
+              type="date"
+              :value="gorev.son_tarih"
+              class="input mt-1 !py-1.5 !text-xs"
+              @change="gorevGuncelle(gorev.id, { son_tarih: $event.target.value })"
+            />
           </div>
 
           <!-- Etiketler -->

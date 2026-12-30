@@ -181,16 +181,10 @@ async function kaydet() {
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-3">
+      <div class="grid sm:grid-cols-2 gap-3">
         <div>
           <label class="text-xs font-semibold text-slate-600">Son tarih</label>
           <input v-model="form.son_tarih" type="date" class="input mt-1" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Efor puanı</label>
-          <select v-model="form.puan" class="input mt-1 font-mono">
-            <option v-for="pt in [1, 2, 3, 5, 8, 13]" :key="pt" :value="pt">{{ pt }} puan</option>
-          </select>
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600">Etiketler (virgülle)</label>

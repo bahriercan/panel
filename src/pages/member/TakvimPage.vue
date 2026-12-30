@@ -7,6 +7,7 @@ import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
 import { gunAy, saat, tarih, renk } from '../../lib/format.js'
+import { icsIndir } from '../../lib/ics.js'
 
 const { state: authState, isAdmin } = useAuth()
 const {
@@ -144,6 +145,16 @@ async function karardanGorevAc(karar) {
 <template>
   <PageHeader eyebrow="Üye alanı" title="Takvim ve Toplantı Arşivi" description="Toplantıları planla, sonrasında tutanağını gir: yoklama, notlar, kararlar ve vitrin özeti.">
     <template #actions>
+      <button
+        v-if="filtrelenmis.length"
+        type="button"
+        class="btn-outline"
+        title="Google Takvim, Apple Takvim veya Outlook'a aktar"
+        @click="icsIndir(filtrelenmis, 'gau-teknoloji-takvim.ics')"
+      >
+        <DuotoneIcon name="download" class="w-4 h-4" />
+        <span>Takvimi İndir (.ics)</span>
+      </button>
       <button type="button" class="btn-primary" @click="yeniAc">+ Etkinlik / Toplantı</button>
     </template>
   </PageHeader>
@@ -242,13 +253,24 @@ async function karardanGorevAc(karar) {
           </div>
         </div>
 
-        <button
-          type="button"
-          class="btn-ghost !py-2 !px-3 !text-xs shrink-0 self-start sm:self-center"
-          @click.stop="tutanakAc(e)"
-        >
-          {{ e.durum === 'yapildi' ? 'Tutanağı aç' : 'Tutanak gir' }}
-        </button>
+        <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <button
+            type="button"
+            class="btn-ghost !py-2 !px-2.5 !text-xs"
+            title="Bu etkinliği telefon/bilgisayar takvimine ekle (.ics)"
+            @click.stop="icsIndir(e, `etkinlik-${e.id}.ics`)"
+          >
+            <DuotoneIcon name="download" class="w-3.5 h-3.5" />
+            <span class="hidden md:inline">.ics</span>
+          </button>
+          <button
+            type="button"
+            class="btn-ghost !py-2 !px-3 !text-xs"
+            @click.stop="tutanakAc(e)"
+          >
+            {{ e.durum === 'yapildi' ? 'Tutanağı aç' : 'Tutanak gir' }}
+          </button>
+        </div>
       </article>
     </div>
     <EmptyState

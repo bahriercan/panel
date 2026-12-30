@@ -1,15 +1,23 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import IssueDetailModal from '../../components/jira/IssueDetailModal.vue'
 import IssueCreateModal from '../../components/jira/IssueCreateModal.vue'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
-import { saat, basHarfler } from '../../lib/format.js'
+import { saat, kisaTarih, basHarfler } from '../../lib/format.js'
 
-const { state } = useAuth()
-const { state: clubState, turBul, klasorBul, projeBul } = useClub()
+const { state, isAdmin } = useAuth()
+const {
+  state: clubState,
+  turBul,
+  klasorBul,
+  projeBul,
+  teslimEkle,
+  teslimGuncelle,
+  teslimSil
+} = useClub()
 const { state: jiraState, tamamlandiMi } = useJira()
 const base = import.meta.env.BASE_URL
 
@@ -113,6 +121,56 @@ function projeEtiketi(projectId) {
 
 const sonDokuman = computed(() => clubState.dokumanlar[0] || null)
 
+// ---- TEKNOFEST Kritik Teslim Geri Sayımı (ÖTR / KTR / Video / Final) ----
+const teslimModal = ref(false)
+const teslimHata = ref('')
+const teslimKaydediliyor = ref(false)
+const teslimForm = reactive({
+  asama_kodu: 'OTR',
+  baslik: '',
+  proje: '',
+  hedef_tarih: new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 16),
+  ilerleme: 0
+})
+
+function geriSayimEtiketi(hedefIso, durum) {
+  if (durum === 'teslim_edildi') return { metin: 'Teslim Edildi', acil: false, tamam: true }
+  const farkMs = new Date(hedefIso).getTime() - Date.now()
+  if (farkMs <= 0) return { metin: 'Süre Doldu', acil: true, tamam: false }
+  const toplamSaat = Math.floor(farkMs / 3600000)
+  const gun = Math.floor(toplamSaat / 24)
+  const kalanSaat = toplamSaat % 24
+  return {
+    metin: gun > 0 ? `${gun} gün ${kalanSaat} sa kaldı` : `${kalanSaat} saat kaldı`,
+    acil: gun <= 7,
+    tamam: false
+  }
+}
+
+async function yeniTeslimKaydet() {
+  if (!teslimForm.baslik.trim()) return
+  teslimHata.value = ''
+  teslimKaydediliyor.value = true
+  try {
+    await teslimEkle(teslimForm)
+    teslimForm.baslik = ''
+    teslimForm.ilerleme = 0
+    teslimModal.value = false
+  } catch (e) {
+    teslimHata.value = e.message
+  } finally {
+    teslimKaydediliyor.value = false
+  }
+}
+
+async function teslimIlerlemeArtir(m) {
+  const yeni = m.ilerleme >= 100 ? 0 : Math.min(100, m.ilerleme + 25)
+  await teslimGuncelle(m.id, {
+    ilerleme: yeni,
+    durum: yeni === 100 ? 'teslim_edildi' : 'aktif'
+  })
+}
+
 // ---- Sağ Sütun: Yaklaşan Toplantılar & 4 Günlük Mini Takvim ----
 const sagSeciliTarih = ref(isoTarih(bugun))
 
@@ -178,6 +236,101 @@ function tamTarihEtiket(isoStr) {
                 · <strong class="font-bold text-[#13245B]">{{ yaklasanEtkinlikler.length }} Toplantı</strong>
               </span>
             </p>
+          </div>
+        </section>
+
+        <!-- 1.5 TEKNOFEST Kritik Teslim Geri Sayımı (ÖTR / KTR / Video / Final) -->
+        <section class="card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-[#DCE3F0] text-[#13245B] grid place-items-center shrink-0">
+                <DuotoneIcon name="timer" class="w-5 h-5" />
+              </div>
+              <div>
+                <h2 class="font-display text-base font-bold text-[#13245B]">TEKNOFEST Kritik Teslim Geri Sayımı</h2>
+                <p class="text-xs text-slate-500">ÖTR, KTR, Sistem Videosu ve yarışma teslim hedefleri</p>
+              </div>
+            </div>
+            <button
+              v-if="isAdmin"
+              type="button"
+              class="btn-ghost !py-1.5 !px-3 !text-xs"
+              @click="teslimModal = true"
+            >
+              + Teslim Hedefi
+            </button>
+          </div>
+
+          <div v-if="clubState.teslimler.length" class="mt-4 grid gap-3 sm:grid-cols-2">
+            <div
+              v-for="m in clubState.teslimler"
+              :key="m.id"
+              class="rounded-[8px] border border-[#E2E9F3] bg-[#F8FAFE] p-4 space-y-2.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-[#13245B] text-white font-mono text-[10px] font-bold">
+                    {{ m.asama_kodu }}
+                  </span>
+                  <span v-if="m.project_id && projeBul(m.project_id)" class="text-[11px] font-semibold text-slate-500">
+                    {{ projeBul(m.project_id).kod }}
+                  </span>
+                </div>
+
+                <span
+                  class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold"
+                  :class="
+                    geriSayimEtiketi(m.hedef_tarih, m.durum).tamam
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : geriSayimEtiketi(m.hedef_tarih, m.durum).acil
+                        ? 'bg-rose-100 text-rose-700'
+                        : 'bg-[#DCE3F0] text-[#13245B]'
+                  "
+                >
+                  {{ geriSayimEtiketi(m.hedef_tarih, m.durum).metin }}
+                </span>
+              </div>
+
+              <div class="font-display font-bold text-sm text-[#13245B] leading-snug">{{ m.baslik }}</div>
+
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span>Son tarih: {{ kisaTarih(m.hedef_tarih) }}</span>
+                  <button
+                    type="button"
+                    class="font-mono font-bold text-[#5A81DB] hover:underline"
+                    title="İlerlemeyi %25 artır"
+                    @click="teslimIlerlemeArtir(m)"
+                  >
+                    %{{ m.ilerleme }} hazır ↻
+                  </button>
+                </div>
+                <div class="h-1.5 rounded-full bg-[#DCE3F0] overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all"
+                    :class="m.ilerleme === 100 ? 'bg-emerald-500' : 'bg-[#5A81DB]'"
+                    :style="{ width: m.ilerleme + '%' }"
+                  ></div>
+                </div>
+              </div>
+
+              <div v-if="isAdmin" class="flex justify-end">
+                <button
+                  type="button"
+                  class="text-[11px] text-slate-400 hover:text-rose-600"
+                  @click="teslimSil(m.id)"
+                >
+                  Kaldır
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="mt-3.5 rounded-[8px] bg-[#EEF2F7] px-4 py-3 text-xs text-slate-500 flex items-center justify-between gap-3">
+            <span>Henüz ÖTR / KTR veya yarışma teslim tarihi tanımlanmadı.</span>
+            <button v-if="isAdmin" type="button" class="font-semibold text-[#5A81DB] hover:underline shrink-0" @click="teslimModal = true">
+              İlk hedefi ekle →
+            </button>
           </div>
         </section>
 
@@ -528,5 +681,71 @@ function tamTarihEtiket(isoStr) {
       :default-due-date="seciliHedefTarih"
       @close="gorevOlusturAcik = false"
     />
+
+    <!-- Admin: TEKNOFEST Teslim Hedefi Ekleme Modalı -->
+    <div
+      v-if="teslimModal && isAdmin"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      @click.self="teslimModal = false"
+    >
+      <form class="card w-full max-w-md p-6 space-y-4" @submit.prevent="yeniTeslimKaydet">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="font-display text-lg font-bold text-[#13245B]">TEKNOFEST Teslim Hedefi Ekle</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tüm ekip ana panelde canlı geri sayımı görür.</p>
+          </div>
+          <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="teslimModal = false">
+            <DuotoneIcon name="close" class="w-4 h-4" />
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600">Aşama</label>
+            <select v-model="teslimForm.asama_kodu" class="input mt-1 font-mono">
+              <option value="BASVURU">BAŞVURU</option>
+              <option value="OTR">ÖTR</option>
+              <option value="KTR">KTR</option>
+              <option value="VIDEO">VİDEO</option>
+              <option value="FINAL">FİNAL</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-slate-600">Proje</label>
+            <select v-model="teslimForm.proje" class="input mt-1">
+              <option value="">Tüm Kulüp / Ortak</option>
+              <option v-for="p in clubState.projeler" :key="p.id" :value="p.id">{{ p.ad }} ({{ p.kod }})</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600">Teslim başlığı</label>
+          <input v-model="teslimForm.baslik" class="input mt-1" placeholder="Örn. Savaşan İHA Ön Tasarım Raporu Teslimi" required />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600">Son teslim tarihi &amp; saati</label>
+            <input v-model="teslimForm.hedef_tarih" type="datetime-local" class="input mt-1" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600">Mevcut hazırlık (%)</label>
+            <input v-model="teslimForm.ilerleme" type="number" min="0" max="100" step="5" class="input mt-1 font-mono" />
+          </div>
+        </div>
+
+        <p v-if="teslimHata" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">{{ teslimHata }}</p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn-ghost" @click="teslimModal = false">İptal</button>
+          <button type="submit" class="btn-primary" :disabled="teslimKaydediliyor">
+            {{ teslimKaydediliyor ? 'Ekleniyor…' : 'Geri Sayımı Başlat' }}
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>

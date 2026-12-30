@@ -224,8 +224,6 @@ const durumRozeti = {
             → Backlog
           </button>
 
-          <span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-600">{{ g.puan }}p</span>
-
           <span
             v-if="g.sorumlu && uyeBul(g.sorumlu)"
             :title="uyeBul(g.sorumlu).ad_soyad"
@@ -292,8 +290,6 @@ const durumRozeti = {
               → {{ sp.ad }}
             </option>
           </select>
-
-          <span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-600">{{ g.puan }}p</span>
         </div>
       </div>
       <div v-else class="py-8 text-center text-xs text-slate-400">

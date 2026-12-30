@@ -12,6 +12,7 @@ export const memberNav = [
   { to: '/gorevler', label: 'Görevler', icon: 'kanban' },
   { to: '/projeler', label: 'Projeler', icon: 'network' },
   { to: '/takvim', label: 'Takvim', icon: 'calendar' },
+  { to: '/envanter', label: 'Envanter', icon: 'box' },
   { to: '/genel', label: 'Dokümanlar', icon: 'doc' },
   { href: 'analiz/', label: 'Analiz', icon: 'book' }
 ]

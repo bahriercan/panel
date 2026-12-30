@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import { useJira } from '../../stores/jira.js'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk, basHarfler } from '../../lib/format.js'
@@ -27,7 +28,7 @@ const ozet = computed(() => {
 })
 
 const uyeIsYuku = computed(() => {
-  const aktifUyeler = uyeler.filter((u) => u.aktif)
+  const aktifUyeler = uyeler.value.filter((u) => u.aktif)
   const satirlar = aktifUyeler.map((u) => {
     const isler = props.gorevler.filter((g) => g.sorumlu === u.id)
     const tamam = isler.filter((g) => tamamlandiMi(g)).length
@@ -163,7 +164,10 @@ const gecikenVeYaklasanlar = computed(() =>
               class="rounded-lg border p-3 flex items-center justify-between"
               :class="o.cls"
             >
-              <span class="text-xs font-semibold">{{ o.sembol }} {{ o.ad }}</span>
+              <span class="text-xs font-semibold inline-flex items-center gap-1.5">
+                <DuotoneIcon :name="o.ikon" class="w-3.5 h-3.5" />
+                <span>{{ o.ad }}</span>
+              </span>
               <span class="font-display font-bold text-lg">
                 {{ gorevler.filter((g) => !tamamlandiMi(g) && g.oncelik === o.id).length }}
               </span>

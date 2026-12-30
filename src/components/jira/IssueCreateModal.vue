@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import { useJira } from '../../stores/jira.js'
 import { useClub } from '../../stores/club.js'
 
@@ -13,7 +14,9 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   defaultProjectId: { type: String, default: null },
   defaultStatus: { type: String, default: '' },
-  defaultSprintId: { type: String, default: null }
+  defaultSprintId: { type: String, default: null },
+  defaultTur: { type: String, default: '' },
+  defaultDueDate: { type: String, default: '' }
 })
 const emit = defineEmits(['close', 'created'])
 
@@ -41,6 +44,8 @@ watch(
       form.proje = props.defaultProjectId !== null ? props.defaultProjectId : (projeler.value[0]?.id || '')
       form.durum = props.defaultStatus || state.sutunlar[0]?.id || 'todo'
       form.sprint = props.defaultSprintId || ''
+      form.tur = props.defaultTur || 'gorev'
+      form.son_tarih = props.defaultDueDate || ''
       form.epic = ''
       form.baslik = ''
       form.aciklama = ''
@@ -106,7 +111,9 @@ async function kaydet() {
           <h2 class="font-display text-lg font-bold text-navy">Yeni Görev Oluştur</h2>
           <p class="text-xs text-slate-500 mt-0.5">Seçilen projeye göre görev kodu (örn. IHA-9) otomatik verilir.</p>
         </div>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="emit('close')">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="emit('close')">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">
@@ -120,7 +127,7 @@ async function kaydet() {
         <div>
           <label class="text-xs font-semibold text-slate-600">Tür</label>
           <select v-model="form.tur" class="input mt-1">
-            <option v-for="t in gorevTurleri" :key="t.id" :value="t.id">{{ t.ikon }} {{ t.ad }}</option>
+            <option v-for="t in gorevTurleri" :key="t.id" :value="t.id">{{ t.ad }}</option>
           </select>
         </div>
       </div>
@@ -145,7 +152,7 @@ async function kaydet() {
         <div>
           <label class="text-xs font-semibold text-slate-600">Öncelik</label>
           <select v-model="form.oncelik" class="input mt-1">
-            <option v-for="o in gorevOncelikleri" :key="o.id" :value="o.id">{{ o.sembol }} {{ o.ad }}</option>
+            <option v-for="o in gorevOncelikleri" :key="o.id" :value="o.id">{{ o.ad }}</option>
           </select>
         </div>
         <div>

@@ -3,18 +3,18 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth } from './auth.js'
 
 export const gorevTurleri = [
-  { id: 'gorev', ad: 'Görev', ikon: '☑', renk: 'blue' },
-  { id: 'donanim', ad: 'Donanım / Üretim', ikon: '⚙', renk: 'teal' },
-  { id: 'arastirma', ad: 'Araştırma', ikon: '🔬', renk: 'violet' },
-  { id: 'rapor', ad: 'Rapor', ikon: '📄', renk: 'amber' },
-  { id: 'hata', ad: 'Hata / Bug', ikon: '🐞', renk: 'rose' }
+  { id: 'gorev', ad: 'Görev', ikon: 'task', renk: 'blue' },
+  { id: 'donanim', ad: 'Donanım / Üretim', ikon: 'cpu', renk: 'teal' },
+  { id: 'arastirma', ad: 'Araştırma', ikon: 'flask', renk: 'violet' },
+  { id: 'rapor', ad: 'Rapor', ikon: 'doc', renk: 'amber' },
+  { id: 'hata', ad: 'Hata / Bug', ikon: 'bug', renk: 'rose' }
 ]
 
 export const gorevOncelikleri = [
-  { id: 'acil', ad: 'Acil', sembol: '⬆⬆', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-  { id: 'yuksek', ad: 'Yüksek', sembol: '⬆', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { id: 'orta', ad: 'Orta', sembol: '═', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { id: 'dusuk', ad: 'Düşük', sembol: '⬇', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+  { id: 'acil', ad: 'Acil', ikon: 'prio-urgent', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { id: 'yuksek', ad: 'Yüksek', ikon: 'prio-high', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { id: 'orta', ad: 'Orta', ikon: 'prio-medium', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { id: 'dusuk', ad: 'Düşük', ikon: 'prio-low', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
 ]
 
 const varsayilanSutunlar = () => [

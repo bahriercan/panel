@@ -2,6 +2,7 @@
 import { ref, reactive, computed } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { tarih, renk } from '../../lib/format.js'
@@ -139,7 +140,9 @@ function boyutFormatla(bytes) {
             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 border border-slate-200 transition"
             @click="dosyaIndir(f)"
           >
-            📎 {{ f.dosya_adi }} <span class="text-slate-400">({{ boyutFormatla(f.boyut_bytes) }})</span>
+            <DuotoneIcon name="paperclip" class="w-3.5 h-3.5 shrink-0 text-[#5A81DB]" />
+            <span>{{ f.dosya_adi }}</span>
+            <span class="text-slate-400">({{ boyutFormatla(f.boyut_bytes) }})</span>
           </button>
           <a
             v-if="d.link"
@@ -155,7 +158,7 @@ function boyutFormatla(bytes) {
     </div>
     <EmptyState
       v-else
-      icon="🗂️"
+      icon="folder"
       :title="genelDokumanlar.length ? 'Bu klasörde doküman yok' : 'Henüz doküman yok'"
       description="Kulüp içi yönerge, bütçe veya sponsorluk dosyalarını buraya yükleyebilirsin."
     >
@@ -174,7 +177,9 @@ function boyutFormatla(bytes) {
     <form class="card w-full max-w-lg p-6 space-y-4" @submit.prevent="kaydet">
       <div class="flex items-start justify-between">
         <h3 class="font-display text-lg font-bold text-navy">Genel Doküman Ekle</h3>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="dokModal = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="dokModal = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">

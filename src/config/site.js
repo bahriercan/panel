@@ -2,21 +2,22 @@ export const site = {
   kulupAdi: 'GAÜ Teknoloji Kulübü',
   kisaAd: 'GAÜ',
   slogan: 'Üye, Görev (Jira) ve Doküman Yönetim Paneli',
-  aciklama: 'Birlikte tasarlıyor, kodluyor ve üretiyoruz. TEKNOFEST yolculuğumuzu, toplantılarımızı ve çalışmalarımızı burada takip edebilirsiniz.',
+  aciklama:
+    'Birlikte tasarlıyor, kodluyor ve üretiyoruz. TEKNOFEST yolculuğumuzu, toplantılarımızı ve çalışmalarımızı burada takip edebilirsiniz.',
   vitrinUrl: 'https://gauteknolojikulubu.me'
 }
 
 export const memberNav = [
-  { to: '/', label: 'Panel' },
-  { to: '/gorevler', label: 'Görevler' },
-  { to: '/projeler', label: 'Projeler' },
-  { to: '/takvim', label: 'Takvim' },
-  { to: '/genel', label: 'Genel' },
-  { href: 'analiz/', label: 'Analiz' }
+  { to: '/', label: 'Üye Paneli', icon: 'user-plus' },
+  { to: '/gorevler', label: 'Görevler', icon: 'kanban' },
+  { to: '/projeler', label: 'Projeler', icon: 'network' },
+  { to: '/takvim', label: 'Takvim', icon: 'calendar' },
+  { to: '/genel', label: 'Dokümanlar', icon: 'doc' },
+  { href: 'analiz/', label: 'Analiz', icon: 'book' }
 ]
 
 export const adminNav = [
-  { to: '/admin/icerik', label: 'İçerik ve Düzen' },
+  { to: '/admin/icerik', label: 'Vitrin İçeriği & Ayarlar' },
   { to: '/admin/kategoriler', label: 'Kategoriler' },
   { to: '/admin/uyeler', label: 'Üyeler' }
 ]

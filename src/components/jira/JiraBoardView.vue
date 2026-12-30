@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
@@ -66,7 +67,8 @@ function yeniSutunKaydet() {
         class="text-xs font-semibold text-slate-600 hover:text-navy inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 transition"
         @click="sutunModal = true"
       >
-        ⚙ Sütunları yönet (Admin)
+        <DuotoneIcon name="sliders" class="w-3.5 h-3.5" />
+        <span>Sütunları yönet (Admin)</span>
       </button>
     </div>
 
@@ -113,14 +115,15 @@ function yeniSutunKaydet() {
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs" :title="turBul(g.tur).ad">{{ turBul(g.tur).ikon }}</span>
+                <DuotoneIcon :name="turBul(g.tur).ikon" class="w-4 h-4 text-[#5A81DB] shrink-0" :title="turBul(g.tur).ad" />
                 <span class="font-mono text-[11px] font-semibold text-slate-500">{{ g.kod }}</span>
               </div>
               <span
-                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border inline-flex items-center gap-1"
                 :class="oncelikBul(g.oncelik).cls"
               >
-                {{ oncelikBul(g.oncelik).sembol }} {{ oncelikBul(g.oncelik).ad }}
+                <DuotoneIcon :name="oncelikBul(g.oncelik).ikon" class="w-3 h-3" />
+                <span>{{ oncelikBul(g.oncelik).ad }}</span>
               </span>
             </div>
 
@@ -149,16 +152,19 @@ function yeniSutunKaydet() {
               <div class="flex items-center gap-2 flex-wrap">
                 <span
                   v-if="g.son_tarih"
-                  class="font-mono px-1.5 py-0.5 rounded"
+                  class="font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1"
                   :class="geciktiMi(g) ? 'bg-rose-50 text-rose-700 font-semibold' : 'bg-slate-100 text-slate-600'"
                 >
-                  {{ geciktiMi(g) ? '⚠ ' : '' }}{{ kisaTarih(g.son_tarih) }}
+                  <DuotoneIcon v-if="geciktiMi(g)" name="warning" class="w-3 h-3" />
+                  <span>{{ kisaTarih(g.son_tarih) }}</span>
                 </span>
-                <span v-if="g.alt_gorevler?.length" class="font-mono text-slate-500">
-                  ☑ {{ g.alt_gorevler.filter((x) => x.tamam).length }}/{{ g.alt_gorevler.length }}
+                <span v-if="g.alt_gorevler?.length" class="font-mono text-slate-500 inline-flex items-center gap-1">
+                  <DuotoneIcon name="task" class="w-3.5 h-3.5" />
+                  <span>{{ g.alt_gorevler.filter((x) => x.tamam).length }}/{{ g.alt_gorevler.length }}</span>
                 </span>
-                <span v-if="g.yorumlar?.length" class="text-slate-400">
-                  💬 {{ g.yorumlar.length }}
+                <span v-if="g.yorumlar?.length" class="text-slate-400 inline-flex items-center gap-1">
+                  <DuotoneIcon name="comment" class="w-3.5 h-3.5" />
+                  <span>{{ g.yorumlar.length }}</span>
                 </span>
               </div>
 
@@ -208,7 +214,9 @@ function yeniSutunKaydet() {
             <h3 class="font-display text-lg font-bold text-navy">Pano Sütunlarını Yönet</h3>
             <p class="text-xs text-slate-500 mt-0.5">Yalnızca Admin sütun ekleyebilir, sıralayabilir veya silebilir.</p>
           </div>
-          <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="sutunModal = false">✕</button>
+          <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="sutunModal = false">
+            <DuotoneIcon name="close" class="w-4 h-4" />
+          </button>
         </div>
 
         <div class="space-y-2">
@@ -220,19 +228,19 @@ function yeniSutunKaydet() {
             <div class="flex gap-1">
               <button
                 type="button"
-                class="px-1.5 py-0.5 text-[10px] rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-30"
+                class="p-1 rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-30"
                 :disabled="idx === 0"
                 @click="sutunSirala(idx, -1)"
               >
-                ◀
+                <DuotoneIcon name="chevron-left" class="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
-                class="px-1.5 py-0.5 text-[10px] rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-30"
+                class="p-1 rounded border border-slate-200 hover:bg-slate-100 disabled:opacity-30"
                 :disabled="idx === state.sutunlar.length - 1"
                 @click="sutunSirala(idx, 1)"
               >
-                ▶
+                <DuotoneIcon name="chevron-right" class="w-3.5 h-3.5" />
               </button>
             </div>
             <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="renk(s.renk).dot"></span>

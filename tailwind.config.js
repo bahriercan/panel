@@ -9,8 +9,12 @@ export default {
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
       },
       colors: {
-        navy: '#0F172A',
-        brandBlue: '#1D4ED8',
+        navy: '#13245B',
+        royal: '#5A81DB',
+        royalDark: '#486EC8',
+        tile: '#DCE3F0',
+        canvas: '#EEF2F7',
+        brandBlue: '#5A81DB',
         brandTeal: '#0F766E',
         brandRose: '#BE123C',
         brandAmber: '#B45309'

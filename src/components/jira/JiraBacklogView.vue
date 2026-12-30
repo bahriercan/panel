@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
@@ -116,7 +117,7 @@ const durumRozeti = {
               class="font-display font-bold text-navy text-left hover:text-blue-700 inline-flex items-center gap-1.5"
               @click="bolumDegistir(sp.id)"
             >
-              <span class="text-xs text-slate-400">{{ kapaliBolumler[sp.id] ? '▶' : '▼' }}</span>
+              <DuotoneIcon :name="kapaliBolumler[sp.id] ? 'chevron-right' : 'chevron-down'" class="w-3.5 h-3.5 text-slate-400" />
               <span>{{ sp.ad }}</span>
             </button>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border" :class="durumRozeti[sp.durum]?.cls">
@@ -187,7 +188,7 @@ const durumRozeti = {
           class="px-4 py-3 flex flex-wrap items-center gap-3 hover:bg-slate-50 cursor-pointer transition"
           @click="emit('open-issue', g.id)"
         >
-          <span class="text-sm" :title="turBul(g.tur).ad">{{ turBul(g.tur).ikon }}</span>
+          <DuotoneIcon :name="turBul(g.tur).ikon" class="w-4 h-4 text-[#5A81DB] shrink-0" :title="turBul(g.tur).ad" />
           <span class="font-mono text-xs font-semibold text-slate-500 w-16 shrink-0">{{ g.kod }}</span>
           <span class="text-sm font-medium text-navy flex-1 min-w-[200px]" :class="tamamlandiMi(g) ? 'line-through text-slate-400' : ''">
             {{ g.baslik }}
@@ -265,7 +266,7 @@ const durumRozeti = {
           class="px-4 py-3 flex flex-wrap items-center gap-3 hover:bg-slate-50 cursor-pointer transition"
           @click="emit('open-issue', g.id)"
         >
-          <span class="text-sm">{{ turBul(g.tur).ikon }}</span>
+          <DuotoneIcon :name="turBul(g.tur).ikon" class="w-4 h-4 text-[#5A81DB] shrink-0" />
           <span class="font-mono text-xs font-semibold text-slate-500 w-16 shrink-0">{{ g.kod }}</span>
           <span class="text-sm font-medium text-navy flex-1 min-w-[200px]">{{ g.baslik }}</span>
 
@@ -314,7 +315,9 @@ const durumRozeti = {
             <h3 class="font-display text-lg font-bold text-navy">Yeni Sprint / Dönem</h3>
             <p class="text-xs text-slate-500 mt-0.5">2 haftalık çalışma dönemi veya rapor hedefi tanımla.</p>
           </div>
-          <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="sprintModal = false">✕</button>
+          <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="sprintModal = false">
+            <DuotoneIcon name="close" class="w-4 h-4" />
+          </button>
         </div>
 
         <div v-if="!projectId">

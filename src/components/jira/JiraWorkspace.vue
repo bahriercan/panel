@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import EmptyState from '../EmptyState.vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import JiraBoardView from './JiraBoardView.vue'
 import JiraBacklogView from './JiraBacklogView.vue'
 import JiraRoadmapView from './JiraRoadmapView.vue'
@@ -35,10 +36,10 @@ const olusturVarsayilanDurum = ref('todo')
 const olusturVarsayilanSprint = ref(null)
 
 const gorunumler = [
-  { id: 'pano', ad: 'Pano (Kanban)', ikon: '▦' },
-  { id: 'backlog', ad: 'Backlog & Sprint', ikon: '☰' },
-  { id: 'yol_haritasi', ad: 'Yol Haritası', ikon: '🗺' },
-  { id: 'istatistik', ad: 'İş Yükü & İstatistik', ikon: '📊' }
+  { id: 'pano', ad: 'Pano (Kanban)', ikon: 'kanban' },
+  { id: 'backlog', ad: 'Backlog & Sprint', ikon: 'backlog' },
+  { id: 'yol_haritasi', ad: 'Yol Haritası', ikon: 'roadmap' },
+  { id: 'istatistik', ad: 'İş Yükü & İstatistik', ikon: 'chart' }
 ]
 
 const aktifProjeFiltresi = computed(() => (props.projectId ? props.projectId : seciliProje.value))
@@ -99,16 +100,16 @@ function filtreleriSifirla() {
   <div class="space-y-5">
     <!-- Üst görünüm sekmeleri ve + Yeni Görev -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 gap-1 shadow-2xs">
+      <div class="inline-flex flex-wrap rounded-[10px] border border-[#E2E9F3] bg-white p-1 gap-1 shadow-[0_4px_14px_rgba(19,36,91,0.04)]">
         <button
           v-for="v in gorunumler"
           :key="v.id"
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition"
-          :class="gorunum === v.id ? 'bg-navy text-white shadow-2xs' : 'text-slate-600 hover:text-navy hover:bg-slate-100'"
+          class="px-3.5 py-2 rounded-[7px] text-xs font-semibold inline-flex items-center gap-2 transition"
+          :class="gorunum === v.id ? 'bg-[#13245B] text-white shadow-sm' : 'text-[#4E6188] hover:text-[#13245B] hover:bg-[#EEF2F7]'"
           @click="gorunum = v.id"
         >
-          <span>{{ v.ikon }}</span>
+          <DuotoneIcon :name="v.ikon" class="w-4 h-4 shrink-0" />
           <span>{{ v.ad }}</span>
         </button>
       </div>
@@ -128,11 +129,12 @@ function filtreleriSifirla() {
 
       <button
         type="button"
-        class="px-3 py-1.5 rounded-lg font-semibold border transition"
-        :class="sadeceBenim ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'"
+        class="px-3 py-1.5 rounded-lg font-semibold border inline-flex items-center gap-1.5 transition"
+        :class="sadeceBenim ? 'bg-[#5A81DB] text-white border-[#5A81DB]' : 'bg-white text-slate-600 border-[#D5DFEE] hover:bg-[#F3F6FC]'"
         @click="sadeceBenim = !sadeceBenim"
       >
-        👤 Bana atananlar
+        <DuotoneIcon name="user" class="w-3.5 h-3.5 shrink-0" />
+        <span>Bana atananlar</span>
       </button>
 
       <select
@@ -191,7 +193,7 @@ function filtreleriSifirla() {
     <!-- Boş veri durumu (örnek veriler tamamen temizlendiğinde) -->
     <EmptyState
       v-if="!state.gorevler.length"
-      icon="📋"
+      icon="kanban"
       title="Henüz görev oluşturulmamış"
       description="İlk görevi açarak Kanban panosunu ve sprint takibini başlatabilirsin."
     >

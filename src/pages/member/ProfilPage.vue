@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import IssueDetailModal from '../../components/jira/IssueDetailModal.vue'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
@@ -97,8 +98,9 @@ async function sifreGuncelle() {
         <button type="button" class="btn-ghost w-full justify-center" @click="modalAc">
           Şifre değiştir
         </button>
-        <p v-if="sifreBasari" class="text-xs font-semibold text-emerald-700 text-center">
-          ✓ Şifren başarıyla güncellendi.
+        <p v-if="sifreBasari" class="text-xs font-semibold text-emerald-700 text-center inline-flex items-center justify-center gap-1.5 w-full">
+          <DuotoneIcon name="check-circle" class="w-4 h-4 shrink-0" />
+          <span>Şifren başarıyla güncellendi.</span>
         </p>
       </div>
     </div>
@@ -126,7 +128,7 @@ async function sifreGuncelle() {
             <div class="text-xs text-slate-500 mt-1">{{ p.durum }}</div>
           </RouterLink>
         </div>
-        <EmptyState v-else icon="🚀" title="Proje kaydı yok" description="Bir projeye eklendiğinde burada görünecek." />
+        <EmptyState v-else icon="rocket" title="Proje kaydı yok" description="Bir projeye eklendiğinde burada görünecek." />
       </div>
 
       <div>
@@ -157,7 +159,7 @@ async function sifreGuncelle() {
             </div>
           </div>
         </div>
-        <EmptyState v-else icon="✅" title="Atanmış görev yok" />
+        <EmptyState v-else icon="check-circle" title="Atanmış görev yok" />
       </div>
     </div>
 
@@ -178,7 +180,9 @@ async function sifreGuncelle() {
           <h2 class="font-display text-lg font-bold text-navy">Şifre Değiştir</h2>
           <p class="text-xs text-slate-500 mt-0.5">Yeni şifren en az 6 karakter olmalıdır.</p>
         </div>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="sifreModal = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="sifreModal = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div>

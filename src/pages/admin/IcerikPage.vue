@@ -2,6 +2,7 @@
 import { ref, reactive, watch } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk } from '../../lib/format.js'
 
@@ -269,7 +270,7 @@ async function ayarlariKaydet() {
         </template>
         <EmptyState
           v-else
-          icon="📣"
+          icon="megaphone"
           title="Henüz yayınlanmış duyuru yok"
           description="Soldaki formdan eklediğin duyurular gauteknolojikulubu.me üzerinde anında görünür."
         />
@@ -339,7 +340,7 @@ async function ayarlariKaydet() {
         </div>
         <EmptyState
           v-else
-          icon="🖼️"
+          icon="image"
           title="Galeride henüz fotoğraf yok"
           description="Yüklediğin fotoğraflar Supabase Storage (public-media) üzerinden vitrin galerisinde sergilenir."
         />
@@ -392,8 +393,9 @@ async function ayarlariKaydet() {
         <button type="submit" class="btn-primary" :disabled="ayarYukleniyor">
           {{ ayarYukleniyor ? 'Kaydediliyor…' : 'Ayarları Kaydet' }}
         </button>
-        <span v-if="ayarKaydedildi" class="text-xs font-semibold text-emerald-700">
-          ✓ Kaydedildi — Vitrin sitesinde anında yayında
+        <span v-if="ayarKaydedildi" class="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1.5">
+          <DuotoneIcon name="check-circle" class="w-4 h-4 shrink-0" />
+          <span>Kaydedildi — Vitrin sitesinde anında yayında</span>
         </span>
       </div>
     </form>

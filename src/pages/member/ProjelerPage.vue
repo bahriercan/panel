@@ -2,6 +2,7 @@
 import { ref, reactive, computed } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import JiraWorkspace from '../../components/jira/JiraWorkspace.vue'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
@@ -316,7 +317,9 @@ function boyutFormatla(bytes) {
                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 border border-slate-200 transition"
                 @click="dosyaIndir(f)"
               >
-                📎 {{ f.dosya_adi }} <span class="text-slate-400">({{ boyutFormatla(f.boyut_bytes) }})</span>
+                <DuotoneIcon name="paperclip" class="w-3.5 h-3.5 shrink-0 text-[#5A81DB]" />
+                <span>{{ f.dosya_adi }}</span>
+                <span class="text-slate-400">({{ boyutFormatla(f.boyut_bytes) }})</span>
               </button>
               <a
                 v-if="d.link"
@@ -330,7 +333,7 @@ function boyutFormatla(bytes) {
             </div>
           </article>
         </div>
-        <EmptyState v-else icon="📄" title="Doküman yok" description="Bu proje için rapor, CAD veya not ekleyebilirsin." />
+        <EmptyState v-else icon="doc" title="Doküman yok" description="Bu proje için rapor, CAD veya not ekleyebilirsin." />
       </div>
 
       <!-- Toplantılar -->
@@ -362,7 +365,7 @@ function boyutFormatla(bytes) {
             </div>
           </article>
         </div>
-        <EmptyState v-else icon="📅" title="Toplantı yok" description="Takvim sayfasından bu projeye bağlı toplantı ekleyebilirsin." />
+        <EmptyState v-else icon="calendar" title="Toplantı yok" description="Takvim sayfasından bu projeye bağlı toplantı ekleyebilirsin." />
       </div>
 
       <!-- Üyeler -->
@@ -378,7 +381,7 @@ function boyutFormatla(bytes) {
             </div>
           </div>
         </div>
-        <EmptyState v-else icon="👥" title="Üye atanmamış" description="Admin proje düzenleme penceresinden üye atayabilir." />
+        <EmptyState v-else icon="users" title="Üye atanmamış" description="Admin proje düzenleme penceresinden üye atayabilir." />
       </div>
     </div>
   </template>
@@ -437,7 +440,7 @@ function boyutFormatla(bytes) {
           </div>
         </button>
       </div>
-      <EmptyState v-else icon="🚀" title="Henüz proje oluşturulmamış" description="İlk TEKNOFEST projesini açarak görev panosunu ve doküman arşivini başlatabilirsin.">
+      <EmptyState v-else icon="rocket" title="Henüz proje oluşturulmamış" description="İlk TEKNOFEST projesini açarak görev panosunu ve doküman arşivini başlatabilirsin.">
         <button v-if="isAdmin" type="button" class="btn-primary" @click="yeniProjeModalAc">+ İlk projeyi oluştur</button>
       </EmptyState>
     </div>
@@ -454,7 +457,9 @@ function boyutFormatla(bytes) {
     <form class="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4" @submit.prevent="projeKaydet">
       <div class="flex items-start justify-between">
         <h3 class="font-display text-lg font-bold text-navy">{{ projeForm.id ? 'Projeyi Düzenle' : 'Yeni Proje Oluştur' }}</h3>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="projeModal = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="projeModal = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div class="grid grid-cols-3 gap-3">
@@ -534,7 +539,9 @@ function boyutFormatla(bytes) {
     <form class="card w-full max-w-lg p-6 space-y-4" @submit.prevent="dokKaydet">
       <div class="flex items-start justify-between">
         <h3 class="font-display text-lg font-bold text-navy">Proje Dokümanı Ekle</h3>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="dokModal = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="dokModal = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3">

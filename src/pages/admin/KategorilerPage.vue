@@ -118,6 +118,6 @@ async function sil(id) {
         </button>
       </div>
     </div>
-    <EmptyState v-else icon="🏷️" title="Kategori yok" description="Yukarıdaki formdan yeni kategori ekleyebilirsin." />
+    <EmptyState v-else icon="tag" title="Kategori yok" description="Yukarıdaki formdan yeni kategori ekleyebilirsin." />
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
@@ -124,9 +125,10 @@ function silVeKapat() {
           </span>
           <span
             v-if="geciktiMi(gorev)"
-            class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700"
+            class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 inline-flex items-center gap-1"
           >
-            ⚠ Gecikti
+            <DuotoneIcon name="warning" class="w-3.5 h-3.5" />
+            <span>Gecikti</span>
           </span>
         </div>
 
@@ -152,7 +154,7 @@ function silVeKapat() {
             aria-label="Kapat"
             @click="emit('close')"
           >
-            ✕
+            <DuotoneIcon name="close" class="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -211,11 +213,11 @@ function silVeKapat() {
                 </span>
                 <button
                   type="button"
-                  class="text-xs text-slate-400 hover:text-rose-600 px-1"
+                  class="text-slate-400 hover:text-rose-600 p-1 rounded"
                   title="Alt görevi kaldır"
                   @click="altGorevSil(gorev.id, sg.id)"
                 >
-                  ✕
+                  <DuotoneIcon name="close" class="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -288,7 +290,7 @@ function silVeKapat() {
                 class="input mt-1 !py-1.5 !text-xs"
                 @change="gorevGuncelle(gorev.id, { tur: $event.target.value })"
               >
-                <option v-for="t in gorevTurleri" :key="t.id" :value="t.id">{{ t.ikon }} {{ t.ad }}</option>
+                <option v-for="t in gorevTurleri" :key="t.id" :value="t.id">{{ t.ad }}</option>
               </select>
             </div>
             <div>
@@ -298,7 +300,7 @@ function silVeKapat() {
                 class="input mt-1 !py-1.5 !text-xs"
                 @change="gorevGuncelle(gorev.id, { oncelik: $event.target.value })"
               >
-                <option v-for="o in gorevOncelikleri" :key="o.id" :value="o.id">{{ o.sembol }} {{ o.ad }}</option>
+                <option v-for="o in gorevOncelikleri" :key="o.id" :value="o.id">{{ o.ad }}</option>
               </select>
             </div>
           </div>
@@ -394,7 +396,9 @@ function silVeKapat() {
                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700"
               >
                 #{{ et }}
-                <button type="button" class="text-slate-400 hover:text-rose-600" @click="etiketSil(et)">✕</button>
+                <button type="button" class="text-slate-400 hover:text-rose-600" aria-label="Etiketi kaldır" @click="etiketSil(et)">
+                  <DuotoneIcon name="close" class="w-3 h-3" />
+                </button>
               </span>
             </div>
             <form class="mt-1.5 flex gap-1.5" @submit.prevent="etiketEkle">

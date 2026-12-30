@@ -5,6 +5,7 @@ import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk, renkler, basHarfler } from '../../lib/format.js'
 import EmptyState from '../EmptyState.vue'
+import DuotoneIcon from '../DuotoneIcon.vue'
 
 const { state: clubState, projeBul, uyeBul } = useClub()
 const projeler = computed(() => clubState.projeler)
@@ -141,7 +142,7 @@ async function epicKaydet() {
                   @click="epicAcKapat(ep.id)"
                 >
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] text-slate-400">{{ acikEpicler[ep.id] ? '▼' : '▶' }}</span>
+                    <DuotoneIcon :name="acikEpicler[ep.id] ? 'chevron-down' : 'chevron-right'" class="w-3.5 h-3.5 text-slate-400" />
                     <span
                       class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold border"
                       :class="[renk(ep.renk).bg, renk(ep.renk).text, renk(ep.renk).border]"
@@ -164,11 +165,11 @@ async function epicKaydet() {
                 <button
                   v-if="isAdmin"
                   type="button"
-                  class="text-[11px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5"
+                  class="text-slate-400 hover:text-rose-600 p-1 rounded"
                   title="Hedefi kaldır"
                   @click="epicSil(ep.id)"
                 >
-                  ✕
+                  <DuotoneIcon name="close" class="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -255,7 +256,7 @@ async function epicKaydet() {
         </div>
       </div>
     </div>
-    <EmptyState v-else icon="🗺️" title="Ana hedef tanımlanmamış" description="Yol haritası oluşturmak için ana hedefler (Epic) ekleyebilirsin." />
+    <EmptyState v-else icon="roadmap" title="Ana hedef tanımlanmamış" description="Yol haritası oluşturmak için ana hedefler (Epic) ekleyebilirsin." />
 
     <!-- Admin Epic ekleme penceresi -->
     <div
@@ -271,7 +272,9 @@ async function epicKaydet() {
             <h3 class="font-display text-lg font-bold text-navy">Yeni Ana Hedef (Epic)</h3>
             <p class="text-xs text-slate-500 mt-0.5">Yol haritasında başlangıç ve bitiş tarihleriyle yer alır.</p>
           </div>
-          <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="epicModal = false">✕</button>
+          <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="epicModal = false">
+            <DuotoneIcon name="close" class="w-4 h-4" />
+          </button>
         </div>
 
         <div v-if="!projectId">

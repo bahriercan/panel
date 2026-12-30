@@ -2,6 +2,7 @@
 import { ref, reactive } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import { useClub } from '../../stores/club.js'
 import { useAuth } from '../../stores/auth.js'
 
@@ -191,7 +192,7 @@ async function sifreSifirlaKaydet() {
         </tbody>
       </table>
     </div>
-    <EmptyState v-else icon="👥" title="Kayıtlı üye bulunamadı" description="Sağ üstteki + Üye oluştur düğmesiyle kulüp üyelerine hesap açabilirsin." />
+    <EmptyState v-else icon="users" title="Kayıtlı üye bulunamadı" description="Sağ üstteki + Üye oluştur düğmesiyle kulüp üyelerine hesap açabilirsin." />
   </div>
 
   <!-- Üye oluştur modal -->
@@ -208,7 +209,9 @@ async function sifreSifirlaKaydet() {
           <h2 class="font-display text-lg font-bold text-navy">Yeni Üye Oluştur</h2>
           <p class="text-xs text-slate-500 mt-0.5">Üye ilk girişinde geçici şifresini değiştirmeye yönlendirilir.</p>
         </div>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="modalAcik = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="modalAcik = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
       <div>
         <label class="text-xs font-semibold text-slate-600">Ad soyad</label>
@@ -274,7 +277,9 @@ async function sifreSifirlaKaydet() {
             <strong>@{{ sifreModalUye.kullanici_adi }}</strong> için yeni geçici şifre belirle.
           </p>
         </div>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="sifreModalUye = null">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="sifreModalUye = null">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div>

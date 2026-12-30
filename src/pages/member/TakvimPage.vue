@@ -2,6 +2,7 @@
 import { ref, reactive, computed } from 'vue'
 import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
@@ -121,7 +122,7 @@ async function tutanagiGuncelle() {
       public_ozet: tutanakForm.public_ozet
     })
     seciliEtkinlik.value = clubState.etkinlikler.find((x) => x.id === seciliEtkinlik.value.id) || null
-    tutanakMesaj.value = '✓ Tutanak kaydedildi.'
+    tutanakMesaj.value = 'Tutanak kaydedildi.'
   } catch (e) {
     tutanakMesaj.value = 'Hata: ' + e.message
   } finally {
@@ -136,7 +137,7 @@ async function karardanGorevAc(karar) {
     baslik: karar,
     aciklama: `"${seciliEtkinlik.value.baslik}" toplantısında alınan karar.`
   })
-  tutanakMesaj.value = `✓ ${yeni.kod} koduyla Jira panosuna eklendi.`
+  tutanakMesaj.value = `${yeni.kod} koduyla Jira panosuna eklendi.`
 }
 </script>
 
@@ -230,8 +231,14 @@ async function karardanGorevAc(karar) {
           <h3 class="mt-1.5 font-display font-bold text-navy">{{ e.baslik }}</h3>
           <div class="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-500">
             <span>{{ gunAy(e.baslangic).haftaGunu }}, {{ saat(e.baslangic) }}</span>
-            <span v-if="e.yer">📍 {{ e.yer }}</span>
-            <span v-if="e.katilanlar?.length">👥 {{ e.katilanlar.length }} katılımcı</span>
+            <span v-if="e.yer" class="inline-flex items-center gap-1">
+              <DuotoneIcon name="pin" class="w-3.5 h-3.5 text-[#5A81DB]" />
+              <span>{{ e.yer }}</span>
+            </span>
+            <span v-if="e.katilanlar?.length" class="inline-flex items-center gap-1">
+              <DuotoneIcon name="users" class="w-3.5 h-3.5 text-[#5A81DB]" />
+              <span>{{ e.katilanlar.length }} katılımcı</span>
+            </span>
           </div>
         </div>
 
@@ -246,7 +253,7 @@ async function karardanGorevAc(karar) {
     </div>
     <EmptyState
       v-else
-      icon="📅"
+      icon="calendar"
       :title="clubState.etkinlikler.length ? 'Filtreye uyan kayıt yok' : 'Takvim boş'"
       description="Toplantı veya etkinlik ekleyip herkese açık (vitrin) ya da ekip içi olarak işaretleyebilirsin."
     >
@@ -265,7 +272,9 @@ async function karardanGorevAc(karar) {
     <form class="card w-full max-w-lg p-6 space-y-4" @submit.prevent="etkinlikKaydet">
       <div class="flex items-start justify-between">
         <h3 class="font-display text-lg font-bold text-navy">Yeni Etkinlik / Toplantı</h3>
-        <button type="button" class="p-1 rounded hover:bg-slate-100 text-slate-400" @click="yeniModal = false">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="yeniModal = false">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div>
@@ -337,7 +346,9 @@ async function karardanGorevAc(karar) {
             <span v-if="seciliEtkinlik.yer"> · {{ seciliEtkinlik.yer }}</span>
           </p>
         </div>
-        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" @click="seciliEtkinlik = null">✕</button>
+        <button type="button" class="p-1.5 rounded hover:bg-slate-100 text-slate-400" aria-label="Kapat" @click="seciliEtkinlik = null">
+          <DuotoneIcon name="close" class="w-4 h-4" />
+        </button>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
@@ -386,7 +397,10 @@ async function karardanGorevAc(karar) {
             :key="k"
             class="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5"
           >
-            <span class="text-slate-700">✓ {{ k }}</span>
+            <span class="text-slate-700 inline-flex items-center gap-1.5">
+              <DuotoneIcon name="check-circle" class="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{{ k }}</span>
+            </span>
             <button
               type="button"
               class="text-blue-700 hover:underline font-semibold shrink-0"

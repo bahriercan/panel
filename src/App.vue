@@ -1,14 +1,15 @@
 <script setup>
 import { watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from './stores/auth.js'
 import { useClub } from './stores/club.js'
 import { useJira } from './stores/jira.js'
 import PanelHeader from './components/PanelHeader.vue'
 import ForcePasswordModal from './components/ForcePasswordModal.vue'
 
+const route = useRoute()
 const router = useRouter()
-const { isLoggedIn, logout } = useAuth()
+const { state: authState, isLoggedIn, logout } = useAuth()
 const {
   state: clubState,
   yukle: kulupVerisiYukle,
@@ -29,6 +30,9 @@ watch(
     } else {
       kulupSifirla()
       jiraSifirla()
+      if (authState.ready && route.name !== 'login') {
+        void router.replace('/giris')
+      }
     }
   },
   { immediate: true }
@@ -38,7 +42,7 @@ async function hizliCikis() {
   await logout()
   kulupSifirla()
   jiraSifirla()
-  router.push('/giris')
+  await router.replace('/giris')
 }
 </script>
 

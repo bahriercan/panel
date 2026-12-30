@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuth, ensureAuthReady } from './stores/auth.js'
+import LoginPage from './pages/LoginPage.vue'
 
 const routes = [
-  { path: '/giris', name: 'login', component: () => import('./pages/LoginPage.vue') },
+  { path: '/giris', name: 'login', component: LoginPage },
   { path: '/', name: 'panel', component: () => import('./pages/member/PanelPage.vue'), meta: { auth: true } },
   { path: '/panel', redirect: '/' },
   { path: '/gorevler', component: () => import('./pages/member/GorevlerPage.vue'), meta: { auth: true } },

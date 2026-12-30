@@ -136,13 +136,15 @@ const sagBaslikTarih = computed(() => {
   return dortGun.value.find((g) => g.iso === sagSeciliTarih.value) || dortGun.value[0]
 })
 
-const zamanCizelgesiEtkinlikleri = computed(() => {
-  const gunEslesen = yaklasanEtkinlikler.value.filter(
-    (e) => e.baslangic && isoTarih(new Date(e.baslangic)) === sagSeciliTarih.value
-  )
-  const kaynak = gunEslesen.length ? gunEslesen : yaklasanEtkinlikler.value
-  return kaynak.slice(0, 3)
-})
+const zamanCizelgesiEtkinlikleri = computed(() =>
+  yaklasanEtkinlikler.value
+    .filter((e) => e.baslangic && isoTarih(new Date(e.baslangic)) === sagSeciliTarih.value)
+    .slice(0, 3)
+)
+
+function gundeEtkinlikVarMi(iso) {
+  return yaklasanEtkinlikler.value.some((e) => e.baslangic && isoTarih(new Date(e.baslangic)) === iso)
+}
 
 function tamTarihEtiket(isoStr) {
   if (!isoStr) return ''
@@ -414,6 +416,11 @@ function tamTarihEtiket(isoStr) {
             <div class="text-[11px] mt-0.5" :class="sagSeciliTarih === g.iso ? 'text-white/80' : 'text-slate-400'">
               {{ g.gunKisa }}
             </div>
+            <span
+              v-if="gundeEtkinlikVarMi(g.iso)"
+              class="mx-auto mt-1 block w-1.5 h-1.5 rounded-full"
+              :class="sagSeciliTarih === g.iso ? 'bg-[#8FB2FA]' : 'bg-[#5A81DB]'"
+            ></span>
           </button>
         </div>
 
@@ -477,7 +484,7 @@ function tamTarihEtiket(isoStr) {
                 to="/takvim"
                 class="block rounded-[8px] p-4 bg-[#EEF2F8] hover:bg-[#DCE3F0] text-[#13245B] transition"
               >
-                <div class="font-display font-bold text-sm">Planlı toplantı yok</div>
+                <div class="font-display font-bold text-sm">Bu gün için planlı toplantı yok</div>
                 <p class="text-xs text-slate-500 mt-1">Yeni toplantı veya atölye planlamak için tıkla.</p>
               </RouterLink>
             </div>

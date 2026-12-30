@@ -40,4 +40,15 @@ router.beforeEach(async (to) => {
   }
 })
 
+// Yeni sürüm yayınlandığında eski sekmede kalan JS parçası 404 verirse sayfayı otomatik yenile
+router.onError((err, to) => {
+  const msg = String(err?.message || '')
+  if (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed')
+  ) {
+    window.location.assign(to.fullPath)
+  }
+})
+
 export default router

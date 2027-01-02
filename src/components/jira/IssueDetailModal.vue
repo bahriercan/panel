@@ -5,6 +5,7 @@ import { useJira } from '../../stores/jira.js'
 import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, saat, renk, basHarfler } from '../../lib/format.js'
+import { whatsappAc, gorevWhatsappMetni } from '../../lib/whatsapp.js'
 
 const { state: clubState, uyeBul, projeBul } = useClub()
 const projeler = computed(() => clubState.projeler)
@@ -398,6 +399,17 @@ function silVeKapat() {
   silOnay.value = false
   emit('close')
 }
+
+function whatsappPaylas() {
+  if (!gorev.value) return
+  const metin = gorevWhatsappMetni(gorev.value, {
+    projeAd: gorev.value.proje ? projeBul(gorev.value.proje)?.ad : 'Genel / Kulüp',
+    sorumluAd: gorev.value.sorumlu ? uyeBul(gorev.value.sorumlu)?.ad_soyad : '',
+    uyeBul,
+    tarihStr: gorev.value.son_tarih ? kisaTarih(gorev.value.son_tarih) : ''
+  })
+  whatsappAc(metin)
+}
 </script>
 
 <template>
@@ -436,6 +448,16 @@ function silVeKapat() {
         </div>
 
         <div class="flex items-center gap-2">
+          <button
+            v-if="canWrite"
+            type="button"
+            class="px-2.5 py-1 rounded-md text-xs font-semibold text-emerald-700 hover:bg-emerald-50 border border-emerald-200/80 bg-white inline-flex items-center gap-1.5 transition"
+            title="Bu görevi WhatsApp grubunda paylaş"
+            @click="whatsappPaylas"
+          >
+            <DuotoneIcon name="whatsapp" class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">WhatsApp</span>
+          </button>
           <template v-if="isAdmin">
             <button
               v-if="!silOnay"

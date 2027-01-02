@@ -8,6 +8,7 @@ import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
 import { gunAy, saat, tarih, renk } from '../../lib/format.js'
 import { icsIndir } from '../../lib/ics.js'
+import { whatsappAc, etkinlikWhatsappMetni } from '../../lib/whatsapp.js'
 
 const { state: authState, isAdmin, canWrite } = useAuth()
 const {
@@ -64,6 +65,16 @@ const filtrelenmis = computed(() =>
     })
     .sort((a, b) => new Date(b.baslangic) - new Date(a.baslangic))
 )
+
+function etkinlikWhatsappPaylas(e) {
+  const metin = etkinlikWhatsappMetni(e, {
+    turAd: turBul(e.tur)?.ad || e.tur,
+    projeAd: e.proje ? projeBul(e.proje)?.ad : '',
+    tarihStr: tarih(e.baslangic),
+    saatStr: saat(e.baslangic)
+  })
+  whatsappAc(metin)
+}
 
 function yeniAc() {
   const simdi = new Date(Date.now() + 3600000)
@@ -257,6 +268,16 @@ async function karardanGorevAc(karar) {
         </div>
 
         <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <button
+            v-if="canWrite"
+            type="button"
+            class="px-2.5 py-2 rounded-lg text-xs font-semibold text-emerald-700 hover:bg-emerald-50 border border-emerald-200/80 bg-white inline-flex items-center gap-1.5 transition"
+            title="Bu etkinliği WhatsApp grubunda paylaş"
+            @click.stop="etkinlikWhatsappPaylas(e)"
+          >
+            <DuotoneIcon name="whatsapp" class="w-3.5 h-3.5" />
+            <span class="hidden md:inline">WhatsApp</span>
+          </button>
           <button
             type="button"
             class="btn-ghost !py-2 !px-2.5 !text-xs"

@@ -26,7 +26,7 @@ const {
   sutunSil
 } = useJira()
 
-const { isAdmin } = useAuth()
+const { isAdmin, canWrite } = useAuth()
 
 const suruklenenId = ref(null)
 const hedefSutunId = ref(null)
@@ -35,6 +35,7 @@ const yeniSutunAd = ref('')
 const yeniSutunRenk = ref('blue')
 
 function dragBasla(event, id) {
+  if (!canWrite.value) return
   suruklenenId.value = id
   event.dataTransfer.effectAllowed = 'move'
   event.dataTransfer.setData('text/plain', id)
@@ -46,6 +47,7 @@ function dragBitis() {
 }
 
 function sutunaBirak(event, sutunId) {
+  if (!canWrite.value) return
   const id = suruklenenId.value || event.dataTransfer.getData('text/plain')
   if (id) gorevTasi(id, sutunId)
   suruklenenId.value = null
@@ -78,7 +80,7 @@ function yeniSutunKaydet() {
         :key="sutun.id"
         class="rounded-xl border bg-slate-100/80 p-3 flex flex-col min-h-[420px] transition"
         :class="hedefSutunId === sutun.id ? 'border-blue-400 ring-2 ring-blue-200 bg-blue-50/40' : 'border-slate-200'"
-        @dragover.prevent="hedefSutunId = sutun.id"
+        @dragover.prevent="canWrite && (hedefSutunId = sutun.id)"
         @dragleave="hedefSutunId === sutun.id && (hedefSutunId = null)"
         @drop.prevent="sutunaBirak($event, sutun.id)"
       >
@@ -92,6 +94,7 @@ function yeniSutunKaydet() {
             </span>
           </div>
           <button
+            v-if="canWrite"
             type="button"
             class="w-6 h-6 rounded hover:bg-white text-slate-500 hover:text-navy text-sm font-bold grid place-items-center transition"
             :title="`${sutun.ad} sütununa görev ekle`"
@@ -106,9 +109,9 @@ function yeniSutunKaydet() {
           <article
             v-for="g in gorevler.filter((x) => x.durum === sutun.id)"
             :key="g.id"
-            draggable="true"
-            class="card p-3.5 cursor-grab active:cursor-grabbing hover:border-blue-300 hover:shadow transition select-none"
-            :class="suruklenenId === g.id ? 'opacity-45' : ''"
+            :draggable="canWrite"
+            class="card p-3.5 hover:border-blue-300 hover:shadow transition select-none"
+            :class="[canWrite ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer', suruklenenId === g.id ? 'opacity-45' : '']"
             @dragstart="dragBasla($event, g.id)"
             @dragend="dragBitis"
             @click="emit('open-issue', g.id)"

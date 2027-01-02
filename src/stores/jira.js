@@ -56,7 +56,11 @@ function issueSatirDonustur(row, altGorevler = [], yorumlar = []) {
 }
 
 export function useJira() {
-  const { state: authState, isAdmin } = useAuth()
+  const { state: authState, isAdmin, canWrite } = useAuth()
+
+  function yazmaYetkiKontrol() {
+    if (!canWrite.value) throw new Error('Kulüp Üyesi hesabı salt-okunurdur; değişiklik yapılamaz.')
+  }
 
   const sutunBul = (id) => state.sutunlar.find((s) => s.id === id)
   const turBul = (id) => gorevTurleri.find((t) => t.id === id) || gorevTurleri[0]
@@ -153,8 +157,9 @@ export function useJira() {
     state.gorevler = []
   }
 
-  // ---- Üye işlemleri ----
+  // ---- Üye işlemleri (yalnızca TEKNOFEST Takımı ve Admin) ----
   async function gorevOlustur(veri) {
+    yazmaYetkiKontrol()
     const olusturanId = authState.user?.id || null
     const { data, error } = await supabase
       .from('issues')
@@ -184,6 +189,7 @@ export function useJira() {
   }
 
   async function gorevGuncelle(id, yama) {
+    yazmaYetkiKontrol()
     const g = gorevBul(id)
     if (!g) return
 
@@ -207,6 +213,7 @@ export function useJira() {
   }
 
   async function gorevTasi(id, yeniDurum, yeniSprint) {
+    if (!canWrite.value) return
     const yama = {}
     if (yeniDurum !== undefined) yama.durum = yeniDurum
     if (yeniSprint !== undefined) yama.sprint = yeniSprint
@@ -225,6 +232,7 @@ export function useJira() {
   }
 
   async function altGorevEkle(gorevId, baslik, sorumlular = []) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     if (!g || !baslik.trim()) return
     const temiz = [...new Set((Array.isArray(sorumlular) ? sorumlular : [sorumlular]).filter(Boolean))]
@@ -260,6 +268,7 @@ export function useJira() {
   }
 
   async function altGorevSorumlularGuncelle(gorevId, altId, sorumlular = []) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
     if (!sg) return
@@ -284,6 +293,7 @@ export function useJira() {
   }
 
   async function altGorevKisiTamamDegistir(gorevId, altId, uyeId, zorlaTamam = null) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
     if (!sg || !uyeId) return
@@ -328,21 +338,34 @@ export function useJira() {
   }
 
   async function altGorevDegistir(gorevId, altId) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
     if (!sg) return
-    sg.tamam = !sg.tamam
-    await supabase.from('issue_subtasks').update({ tamam: sg.tamam }).eq('id', altId)
+    const eski = sg.tamam
+    sg.tamam = !eski
+    const { error } = await supabase.from('issue_subtasks').update({ tamam: sg.tamam }).eq('id', altId)
+    if (error) {
+      sg.tamam = eski
+      throw new Error(error.message)
+    }
   }
 
   async function altGorevSil(gorevId, altId) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     if (!g) return
+    const eskiListe = [...g.alt_gorevler]
     g.alt_gorevler = g.alt_gorevler.filter((x) => x.id !== altId)
-    await supabase.from('issue_subtasks').delete().eq('id', altId)
+    const { error } = await supabase.from('issue_subtasks').delete().eq('id', altId)
+    if (error) {
+      g.alt_gorevler = eskiListe
+      throw new Error(error.message)
+    }
   }
 
   async function yorumEkle(gorevId, veri) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     if (!g) return
 
@@ -434,6 +457,7 @@ export function useJira() {
   }
 
   async function yorumSil(gorevId, yorumId) {
+    yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     if (!g) return
     const { error } = await supabase.from('issue_comments').delete().eq('id', yorumId)

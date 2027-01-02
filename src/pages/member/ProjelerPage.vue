@@ -9,7 +9,7 @@ import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
 import { tarih, renk, renkler, basHarfler } from '../../lib/format.js'
 
-const { state: authState, isAdmin } = useAuth()
+const { state: authState, isAdmin, canWrite } = useAuth()
 const {
   state: clubState,
   dokumanKlasorleri,
@@ -281,7 +281,7 @@ function boyutFormatla(bytes) {
 
       <!-- Dokümanlar -->
       <div v-else-if="aktifSekme === 'dokumanlar'" class="space-y-4">
-        <div class="flex justify-end">
+        <div v-if="canWrite" class="flex justify-end">
           <button type="button" class="btn-primary !py-2 !px-3.5 !text-xs" @click="dokModalAc">+ Doküman / Dosya Ekle</button>
         </div>
 
@@ -297,7 +297,7 @@ function boyutFormatla(bytes) {
               <div class="flex items-center gap-3">
                 <span class="text-slate-400">{{ tarih(d.tarih) }} · {{ uyeBul(d.yazar)?.ad_soyad || 'Üye' }}</span>
                 <button
-                  v-if="isAdmin || d.yazar === authState.user?.id"
+                  v-if="canWrite && (isAdmin || d.yazar === authState.user?.id)"
                   type="button"
                   class="text-rose-700 hover:underline font-semibold"
                   @click="dokumanSil(d.id)"

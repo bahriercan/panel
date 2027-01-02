@@ -125,7 +125,7 @@ function boyutFormatla(bytes) {
           <div class="flex items-center gap-3">
             <span class="text-slate-400">{{ tarih(d.tarih) }} · {{ uyeBul(d.yazar)?.ad_soyad || 'Üye' }}</span>
             <button
-              v-if="isAdmin || d.yazar === authState.user?.id"
+              v-if="canWrite && (isAdmin || d.yazar === authState.user?.id)"
               type="button"
               class="text-rose-700 hover:underline font-semibold"
               @click="dokumanSil(d.id)"
@@ -167,7 +167,7 @@ function boyutFormatla(bytes) {
       :title="genelDokumanlar.length ? 'Bu klasörde doküman yok' : 'Henüz doküman yok'"
       description="Kulüp içi yönerge, bütçe veya sponsorluk dosyalarını buraya yükleyebilirsin."
     >
-      <button v-if="!genelDokumanlar.length" type="button" class="btn-primary" @click="modalAc">+ İlk dokümanı ekle</button>
+      <button v-if="canWrite && !genelDokumanlar.length" type="button" class="btn-primary" @click="modalAc">+ İlk dokümanı ekle</button>
     </EmptyState>
   </div>
 

@@ -28,7 +28,7 @@ const {
   sprintSil
 } = useJira()
 
-const { isAdmin } = useAuth()
+const { isAdmin, canWrite } = useAuth()
 
 const kapaliBolumler = ref({})
 const sprintModal = ref(false)
@@ -207,6 +207,7 @@ const durumRozeti = {
           </span>
 
           <select
+            v-if="canWrite"
             :value="g.durum"
             class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
             @click.stop
@@ -214,8 +215,10 @@ const durumRozeti = {
           >
             <option v-for="s in state.sutunlar" :key="s.id" :value="s.id">{{ s.ad }}</option>
           </select>
+          <span v-else class="text-xs text-slate-500">{{ sutunBul(g.durum)?.ad }}</span>
 
           <button
+            v-if="canWrite"
             type="button"
             class="text-[11px] text-slate-400 hover:text-navy px-1.5"
             title="Backlog'a geri gönder"
@@ -249,6 +252,7 @@ const durumRozeti = {
           </span>
         </div>
         <button
+          v-if="canWrite"
           type="button"
           class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-navy"
           @click="emit('create-in-sprint', null)"
@@ -275,7 +279,7 @@ const durumRozeti = {
           <span class="text-xs text-slate-500">{{ sutunBul(g.durum)?.ad }}</span>
 
           <select
-            v-if="gorunenSprintler.length"
+            v-if="canWrite && gorunenSprintler.length"
             :value="''"
             class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-blue-700 font-semibold"
             @click.stop

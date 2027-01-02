@@ -183,12 +183,32 @@ async function dosyaIndir(storagePath) {
 }
 
 function kisiTamamToggle(sg, uid) {
-  if (!gorev.value) return
+  if (!gorev.value || !canWrite.value) return
   if (uid !== authState.user?.id && !isAdmin.value) return
   altGorevHata.value = ''
   altGorevKisiTamamDegistir(gorev.value.id, sg.id, uid).catch((err) => {
     altGorevHata.value = err instanceof Error ? err.message : 'Teslim durumu güncellenemedi.'
   })
+}
+
+async function altGorevTamamToggle(altId) {
+  if (!gorev.value) return
+  altGorevHata.value = ''
+  try {
+    await altGorevDegistir(gorev.value.id, altId)
+  } catch (err) {
+    altGorevHata.value = err instanceof Error ? err.message : 'Alt görev güncellenemedi.'
+  }
+}
+
+async function altGorevKaldirGuvenli(altId) {
+  if (!gorev.value) return
+  altGorevHata.value = ''
+  try {
+    await altGorevSil(gorev.value.id, altId)
+  } catch (err) {
+    altGorevHata.value = err instanceof Error ? err.message : 'Alt görev silinemedi.'
+  }
 }
 
 const kalanYeniAltUyeler = computed(() =>
@@ -548,8 +568,9 @@ function silVeKapat() {
                     <input
                       type="checkbox"
                       :checked="sg.tamam"
-                      class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
-                      @change="altGorevDegistir(gorev.id, sg.id)"
+                      :disabled="!canWrite"
+                      class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                      @change="altGorevTamamToggle(sg.id)"
                     />
                     <div class="flex-1 min-w-0">
                       <span class="text-sm font-medium break-words" :class="sg.tamam ? 'line-through text-slate-400' : 'text-navy'">
@@ -570,6 +591,7 @@ function silVeKapat() {
                         {{ (sg.tamamlayanlar || []).filter((id) => (sg.sorumlular || []).includes(id)).length }}/{{ (sg.sorumlular || []).length }} teslim
                       </span>
                       <button
+                        v-if="canWrite"
                         type="button"
                         class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-blue-700 hover:bg-blue-50 transition"
                         @click="paylasimSekmesineGit({ subtaskId: sg.id })"
@@ -577,10 +599,11 @@ function silVeKapat() {
                         Çalışma ekle
                       </button>
                       <button
+                        v-if="canWrite"
                         type="button"
                         class="text-slate-400 hover:text-rose-600 p-0.5 rounded shrink-0"
                         title="Alt görevi kaldır"
-                        @click="altGorevSil(gorev.id, sg.id)"
+                        @click="altGorevKaldirGuvenli(sg.id)"
                       >
                         <DuotoneIcon name="close" class="w-3.5 h-3.5" />
                       </button>
@@ -630,6 +653,7 @@ function silVeKapat() {
                         @{{ uyeBul(uid)?.ad_soyad || 'Üye' }}
                       </button>
                       <button
+                        v-if="canWrite"
                         type="button"
                         class="text-slate-400 hover:text-rose-600 transition ml-0.5"
                         title="Kişiyi kaldır"
@@ -640,7 +664,7 @@ function silVeKapat() {
                     </span>
 
                     <select
-                      v-if="altGorevKalanUyeler(sg).length"
+                      v-if="canWrite && altGorevKalanUyeler(sg).length"
                       value=""
                       class="text-[11px] font-medium rounded-full px-2 py-0.5 border border-dashed border-slate-300 bg-white text-slate-500 hover:border-blue-400 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition"
                       aria-label="Alt göreve kişi ekle"
@@ -743,6 +767,12 @@ function silVeKapat() {
                   {{ altGorevHata }}
                 </div>
               </form>
+              <div
+                v-if="altGorevHata && !canWrite"
+                class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+              >
+                {{ altGorevHata }}
+              </div>
             </div>
           </div>
 
@@ -887,7 +917,7 @@ function silVeKapat() {
                   <div class="flex items-center gap-2 shrink-0">
                     <span class="text-slate-400 font-mono text-[11px]">{{ kisaTarih(y.tarih) }} {{ saat(y.tarih) }}</span>
                     <button
-                      v-if="y.yazar === authState.user?.id || isAdmin"
+                      v-if="canWrite && (y.yazar === authState.user?.id || isAdmin)"
                       type="button"
                       class="text-slate-400 hover:text-rose-600 p-0.5 rounded"
                       title="Paylaşımı sil"
@@ -1003,12 +1033,20 @@ function silVeKapat() {
 
         <!-- Sağ özellikler paneli -->
         <div class="lg:col-span-4 p-5 bg-slate-50/50 space-y-4 text-xs">
+          <div
+            v-if="!canWrite"
+            class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800"
+          >
+            Salt Okunur · Kulüp Üyesi (değişiklik yapılamaz)
+          </div>
+
           <div>
             <label class="font-semibold text-slate-600">Durum</label>
             <select
               :value="gorev.durum"
-              class="input mt-1 !py-1.5 !text-xs font-semibold"
-              @change="gorevGuncelle(gorev.id, { durum: $event.target.value })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs font-semibold disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { durum: $event.target.value })"
             >
               <option v-for="s in state.sutunlar" :key="s.id" :value="s.id">{{ s.ad }}</option>
             </select>
@@ -1019,8 +1057,9 @@ function silVeKapat() {
               <label class="font-semibold text-slate-600">Tür</label>
               <select
                 :value="gorev.tur"
-                class="input mt-1 !py-1.5 !text-xs"
-                @change="gorevGuncelle(gorev.id, { tur: $event.target.value })"
+                :disabled="!canWrite"
+                class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+                @change="canWrite && gorevGuncelle(gorev.id, { tur: $event.target.value })"
               >
                 <option v-for="t in gorevTurleri" :key="t.id" :value="t.id">{{ t.ad }}</option>
               </select>
@@ -1029,8 +1068,9 @@ function silVeKapat() {
               <label class="font-semibold text-slate-600">Öncelik</label>
               <select
                 :value="gorev.oncelik"
-                class="input mt-1 !py-1.5 !text-xs"
-                @change="gorevGuncelle(gorev.id, { oncelik: $event.target.value })"
+                :disabled="!canWrite"
+                class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+                @change="canWrite && gorevGuncelle(gorev.id, { oncelik: $event.target.value })"
               >
                 <option v-for="o in gorevOncelikleri" :key="o.id" :value="o.id">{{ o.ad }}</option>
               </select>
@@ -1040,14 +1080,15 @@ function silVeKapat() {
           <div>
             <div class="flex items-center justify-between">
               <label class="font-semibold text-slate-600">Sorumlu</label>
-              <button type="button" class="text-[11px] font-semibold text-blue-700 hover:underline" @click="banaAta">
+              <button v-if="canWrite" type="button" class="text-[11px] font-semibold text-blue-700 hover:underline" @click="banaAta">
                 Bana ata
               </button>
             </div>
             <select
               :value="gorev.sorumlu || ''"
-              class="input mt-1 !py-1.5 !text-xs"
-              @change="gorevGuncelle(gorev.id, { sorumlu: $event.target.value || null })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { sorumlu: $event.target.value || null })"
             >
               <option value="">Atanmamış</option>
               <option v-for="u in uyeler.filter((x) => x.aktif)" :key="u.id" :value="u.id">
@@ -1060,8 +1101,9 @@ function silVeKapat() {
             <label class="font-semibold text-slate-600">Proje</label>
             <select
               :value="gorev.proje || ''"
-              class="input mt-1 !py-1.5 !text-xs"
-              @change="gorevGuncelle(gorev.id, { proje: $event.target.value || null, sprint: null, epic: null })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { proje: $event.target.value || null, sprint: null, epic: null })"
             >
               <option value="">Genel / Kulüp</option>
               <option v-for="p in projeler" :key="p.id" :value="p.id">{{ p.ad }} ({{ p.kod }})</option>
@@ -1072,8 +1114,9 @@ function silVeKapat() {
             <label class="font-semibold text-slate-600">Sprint / Dönem</label>
             <select
               :value="gorev.sprint || ''"
-              class="input mt-1 !py-1.5 !text-xs"
-              @change="gorevGuncelle(gorev.id, { sprint: $event.target.value || null })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { sprint: $event.target.value || null })"
             >
               <option value="">Backlog (Sprint yok)</option>
               <option v-for="sp in uygunSprintler" :key="sp.id" :value="sp.id">
@@ -1086,8 +1129,9 @@ function silVeKapat() {
             <label class="font-semibold text-slate-600">Ana Hedef (Epic)</label>
             <select
               :value="gorev.epic || ''"
-              class="input mt-1 !py-1.5 !text-xs"
-              @change="gorevGuncelle(gorev.id, { epic: $event.target.value || null })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { epic: $event.target.value || null })"
             >
               <option value="">Seçilmedi</option>
               <option v-for="ep in uygunEpicler" :key="ep.id" :value="ep.id">
@@ -1101,8 +1145,9 @@ function silVeKapat() {
             <input
               type="date"
               :value="gorev.son_tarih"
-              class="input mt-1 !py-1.5 !text-xs"
-              @change="gorevGuncelle(gorev.id, { son_tarih: $event.target.value })"
+              :disabled="!canWrite"
+              class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100 disabled:text-slate-600"
+              @change="canWrite && gorevGuncelle(gorev.id, { son_tarih: $event.target.value })"
             />
           </div>
 
@@ -1116,12 +1161,12 @@ function silVeKapat() {
                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700"
               >
                 #{{ et }}
-                <button type="button" class="text-slate-400 hover:text-rose-600" aria-label="Etiketi kaldır" @click="etiketSil(et)">
+                <button v-if="canWrite" type="button" class="text-slate-400 hover:text-rose-600" aria-label="Etiketi kaldır" @click="etiketSil(et)">
                   <DuotoneIcon name="close" class="w-3 h-3" />
                 </button>
               </span>
             </div>
-            <form class="mt-1.5 flex gap-1.5" @submit.prevent="etiketEkle">
+            <form v-if="canWrite" class="mt-1.5 flex gap-1.5" @submit.prevent="etiketEkle">
               <input v-model="yeniEtiket" class="input !py-1 !text-xs" placeholder="Etiket ekle..." />
               <button type="submit" class="btn-ghost !py-1 !px-2.5 !text-xs">+</button>
             </form>

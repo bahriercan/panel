@@ -271,7 +271,7 @@ async function karardanGorevAc(karar) {
             class="btn-ghost !py-2 !px-3 !text-xs"
             @click.stop="tutanakAc(e)"
           >
-            {{ e.durum === 'yapildi' ? 'Tutanağı aç' : 'Tutanak gir' }}
+            {{ canWrite ? (e.durum === 'yapildi' ? 'Tutanağı aç' : 'Tutanak gir') : 'Detayları gör' }}
           </button>
         </div>
       </article>
@@ -282,7 +282,7 @@ async function karardanGorevAc(karar) {
       :title="clubState.etkinlikler.length ? 'Filtreye uyan kayıt yok' : 'Takvim boş'"
       description="Toplantı veya etkinlik ekleyip herkese açık (vitrin) ya da ekip içi olarak işaretleyebilirsin."
     >
-      <button v-if="!clubState.etkinlikler.length" type="button" class="btn-primary" @click="yeniAc">+ İlk etkinliği ekle</button>
+      <button v-if="canWrite && !clubState.etkinlikler.length" type="button" class="btn-primary" @click="yeniAc">+ İlk etkinliği ekle</button>
     </EmptyState>
   </div>
 
@@ -379,14 +379,14 @@ async function karardanGorevAc(karar) {
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block font-semibold text-slate-600">Durum</label>
-          <select v-model="tutanakForm.durum" class="input mt-1 !py-1.5 !text-xs">
+          <select v-model="tutanakForm.durum" :disabled="!canWrite" class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100">
             <option value="planlandi">Planlandı</option>
             <option value="yapildi">Yapıldı (Tutanak arşivlendi)</option>
           </select>
         </div>
         <div>
           <label class="block font-semibold text-slate-600">Görünürlük</label>
-          <select v-model="tutanakForm.gorunurluk" class="input mt-1 !py-1.5 !text-xs">
+          <select v-model="tutanakForm.gorunurluk" :disabled="!canWrite" class="input mt-1 !py-1.5 !text-xs disabled:bg-slate-100">
             <option value="ekip_ici">Ekip içi</option>
             <option value="herkese_acik">Herkese açık (Vitrin &amp; İlerleme)</option>
           </select>
@@ -400,7 +400,7 @@ async function karardanGorevAc(karar) {
         </label>
         <div class="grid sm:grid-cols-3 gap-1.5 rounded-lg border border-slate-200 p-3 max-h-36 overflow-y-auto text-xs">
           <label v-for="u in clubState.uyeler.filter((x) => x.aktif)" :key="u.id" class="flex items-center gap-2">
-            <input v-model="tutanakForm.katilanlar" type="checkbox" :value="u.id" class="rounded border-slate-300 text-blue-600" />
+            <input v-model="tutanakForm.katilanlar" :disabled="!canWrite" type="checkbox" :value="u.id" class="rounded border-slate-300 text-blue-600" />
             <span class="truncate">{{ u.ad_soyad }}</span>
           </label>
         </div>
@@ -409,13 +409,13 @@ async function karardanGorevAc(karar) {
       <!-- İç notlar -->
       <div>
         <label class="block text-xs font-semibold text-slate-600">İç toplantı notları (yalnızca üyeler görür)</label>
-        <textarea v-model="tutanakForm.notlar" rows="3" class="input mt-1"></textarea>
+        <textarea v-model="tutanakForm.notlar" :disabled="!canWrite" rows="3" class="input mt-1 disabled:bg-slate-50"></textarea>
       </div>
 
       <!-- Kararlar -->
       <div>
         <label class="block text-xs font-semibold text-slate-600">Alınan kararlar (her satıra bir karar)</label>
-        <textarea v-model="tutanakForm.kararMetni" rows="3" class="input mt-1" placeholder="Örn. Ön tasarım raporu taslağı 15 Ocak'a kadar tamamlanacak"></textarea>
+        <textarea v-model="tutanakForm.kararMetni" :disabled="!canWrite" rows="3" class="input mt-1 disabled:bg-slate-50" placeholder="Örn. Ön tasarım raporu taslağı 15 Ocak'a kadar tamamlanacak"></textarea>
         <div v-if="seciliEtkinlik.kararlar?.length" class="mt-2 space-y-1.5">
           <div
             v-for="k in seciliEtkinlik.kararlar"
@@ -427,6 +427,7 @@ async function karardanGorevAc(karar) {
               <span>{{ k }}</span>
             </span>
             <button
+              v-if="canWrite"
               type="button"
               class="text-blue-700 hover:underline font-semibold shrink-0"
               @click="karardanGorevAc(k)"
@@ -440,14 +441,14 @@ async function karardanGorevAc(karar) {
       <!-- Herkese açık özet -->
       <div v-if="tutanakForm.gorunurluk === 'herkese_acik'">
         <label class="block text-xs font-semibold text-emerald-700">Herkese açık özet (tanıtım sitesi İlerleme sayfasında görünür)</label>
-        <input v-model="tutanakForm.public_ozet" class="input mt-1" placeholder="Örn. Sezon açılış toplantımızı tamamladık." />
+        <input v-model="tutanakForm.public_ozet" :disabled="!canWrite" class="input mt-1 disabled:bg-slate-50" placeholder="Örn. Sezon açılış toplantımızı tamamladık." />
       </div>
 
       <p v-if="tutanakMesaj" class="text-xs font-semibold text-emerald-700">{{ tutanakMesaj }}</p>
 
       <div class="flex items-center justify-between pt-2 border-t border-slate-200">
         <button
-          v-if="isAdmin || seciliEtkinlik.created_by === authState.user?.id"
+          v-if="canWrite && (isAdmin || seciliEtkinlik.created_by === authState.user?.id)"
           type="button"
           class="text-xs font-semibold text-rose-700 hover:underline"
           @click="etkinlikSil(seciliEtkinlik.id).then(() => (seciliEtkinlik = null))"
@@ -456,7 +457,7 @@ async function karardanGorevAc(karar) {
         </button>
         <div class="flex gap-2 ml-auto">
           <button type="button" class="btn-ghost" @click="seciliEtkinlik = null">Kapat</button>
-          <button type="submit" class="btn-primary" :disabled="tutanakKaydediliyor">
+          <button v-if="canWrite" type="submit" class="btn-primary" :disabled="tutanakKaydediliyor">
             {{ tutanakKaydediliyor ? 'Kaydediliyor…' : 'Tutanağı kaydet' }}
           </button>
         </div>

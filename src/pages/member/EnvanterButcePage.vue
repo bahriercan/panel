@@ -307,7 +307,7 @@ async function butceKaydet() {
               </td>
               <td class="px-4 py-3.5 text-xs text-slate-500 max-w-xs truncate">{{ item.konum_not || '—' }}</td>
               <td class="px-4 py-3.5 text-right">
-                <div class="inline-flex items-center gap-1.5">
+                <div v-if="canWrite" class="inline-flex items-center gap-1.5">
                   <button
                     type="button"
                     class="px-2.5 py-1 rounded-md text-xs font-semibold border border-[#D5DFEE] hover:bg-[#EEF2F7] text-[#13245B] transition"
@@ -324,6 +324,7 @@ async function butceKaydet() {
                     Sil
                   </button>
                 </div>
+                <span v-else class="text-xs text-slate-400">—</span>
               </td>
             </tr>
           </tbody>
@@ -336,7 +337,7 @@ async function butceKaydet() {
         title="Envanter kaydı bulunmuyor"
         description="Atölyedeki kartları, pilleri, sensörleri ve sipariş edilecek malzemeleri ekleyerek zimmet takibini başlatabilirsin."
       >
-        <button type="button" class="btn-primary" @click="envanterModalAc">+ İlk malzemeyi ekle</button>
+        <button v-if="canWrite" type="button" class="btn-primary" @click="envanterModalAc">+ İlk malzemeyi ekle</button>
       </EmptyState>
     </template>
 
@@ -411,7 +412,7 @@ async function butceKaydet() {
               </td>
               <td class="px-4 py-3.5 text-right">
                 <button
-                  v-if="isAdmin || b.created_by === authState.user?.id"
+                  v-if="canWrite && (isAdmin || b.created_by === authState.user?.id)"
                   type="button"
                   class="px-2 py-1 rounded-md text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
                   @click="butceKaydiSil(b.id)"

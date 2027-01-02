@@ -70,7 +70,11 @@ function slugUret(metin) {
 }
 
 export function useClub() {
-  const { state: authState, isAdmin, isTeamMember } = useAuth()
+  const { state: authState, isAdmin, isTeamMember, canWrite } = useAuth()
+
+  function yazmaYetkiKontrol() {
+    if (!canWrite.value) throw new Error('Kulüp Üyesi hesabı salt-okunurdur; değişiklik yapılamaz.')
+  }
 
   function bolumGorebilirMi(bolum) {
     if (!bolum) return true
@@ -315,6 +319,7 @@ export function useClub() {
 
   // ---- Takvim & Tutanaklar (Tüm üyeler) ----
   async function etkinlikOlustur(veri) {
+    yazmaYetkiKontrol()
     const { data, error } = await supabase
       .from('events')
       .insert({
@@ -338,6 +343,7 @@ export function useClub() {
   }
 
   async function tutanakKaydet(eventId, veri) {
+    yazmaYetkiKontrol()
     const kararlar = Array.isArray(veri.kararlar) ? veri.kararlar : []
     const katilanlar = Array.isArray(veri.katilanlar) ? veri.katilanlar : []
 
@@ -378,6 +384,7 @@ export function useClub() {
   }
 
   async function etkinlikSil(eventId) {
+    yazmaYetkiKontrol()
     const { error } = await supabase.from('events').delete().eq('id', eventId)
     if (error) throw new Error(error.message)
     state.etkinlikler = state.etkinlikler.filter((e) => e.id !== eventId)
@@ -385,6 +392,7 @@ export function useClub() {
 
   // ---- Dokümanlar & Storage Dosyaları ----
   async function dokumanOlustur(veri, secilenDosyalar = []) {
+    yazmaYetkiKontrol()
     const uid = authState.user?.id
     const { data: doc, error } = await supabase
       .from('documents')
@@ -441,6 +449,7 @@ export function useClub() {
   }
 
   async function dokumanSil(docId) {
+    yazmaYetkiKontrol()
     // Storage dosyaları çöpten geri yüklenebilsin diye burada silinmez;
     // yalnızca Admin Çöp Kutusu'ndan "Kalıcı Sil" dediğinde temizlenir.
     const { error } = await supabase.from('documents').delete().eq('id', docId)
@@ -567,6 +576,7 @@ export function useClub() {
 
   // ---- Envanter & Zimmet ----
   async function envanterEkle(veri) {
+    yazmaYetkiKontrol()
     const { data, error } = await supabase
       .from('inventory_items')
       .insert({
@@ -594,6 +604,7 @@ export function useClub() {
   }
 
   async function envanterGuncelle(id, yama) {
+    yazmaYetkiKontrol()
     const { data, error } = await supabase
       .from('inventory_items')
       .update({ ...yama, updated_at: new Date().toISOString() })
@@ -606,6 +617,7 @@ export function useClub() {
   }
 
   async function envanterSil(id) {
+    yazmaYetkiKontrol()
     const { error } = await supabase.from('inventory_items').delete().eq('id', id)
     if (error) throw new Error(error.message)
     state.envanter = state.envanter.filter((x) => x.id !== id)
@@ -613,6 +625,7 @@ export function useClub() {
 
   // ---- Bütçe & Harcamalar ----
   async function butceKaydiEkle(veri) {
+    yazmaYetkiKontrol()
     const { data, error } = await supabase
       .from('budget_entries')
       .insert({
@@ -639,6 +652,7 @@ export function useClub() {
   }
 
   async function butceKaydiSil(id) {
+    yazmaYetkiKontrol()
     const { error } = await supabase.from('budget_entries').delete().eq('id', id)
     if (error) throw new Error(error.message)
     state.butce = state.butce.filter((x) => x.id !== id)
@@ -674,6 +688,7 @@ export function useClub() {
   }
 
   async function teslimGuncelle(id, yama) {
+    yazmaYetkiKontrol()
     const { data, error } = await supabase
       .from('milestones')
       .update(yama)

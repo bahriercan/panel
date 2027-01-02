@@ -25,6 +25,7 @@ const {
   gorevGuncelle,
   gorevSil,
   altGorevEkle,
+  altGorevSorumluGuncelle,
   altGorevDegistir,
   altGorevSil,
   yorumEkle
@@ -33,11 +34,67 @@ const {
 const { state: authState, isAdmin } = useAuth()
 
 const gorev = computed(() => (props.gorevId ? gorevBul(props.gorevId) : null))
+const aktifUyeler = computed(() => uyeler.value.filter((u) => u.aktif))
 
 const yeniAltGorev = ref('')
+const yeniAltSorumlu = ref('')
+const altGorevHata = ref('')
+const altGorevEkleniyor = ref(false)
+const altGorevInputRef = ref(null)
+const mentionSeciliIndeks = ref(0)
 const yeniYorum = ref('')
 const yeniEtiket = ref('')
 const silOnay = ref(false)
+
+const mentionEslesme = computed(() => {
+  const metin = yeniAltGorev.value || ''
+  const eslesme = metin.match(/(?:^|\s)@([^\s@]*)$/)
+  if (!eslesme) return null
+  return {
+    sorgu: (eslesme[1] || '').toLocaleLowerCase('tr-TR'),
+    ham: eslesme[0]
+  }
+})
+
+const mentionOnerileri = computed(() => {
+  if (!mentionEslesme.value) return []
+  const q = mentionEslesme.value.sorgu
+  return aktifUyeler.value
+    .filter((u) => {
+      if (!q) return true
+      const ad = (u.ad_soyad || '').toLocaleLowerCase('tr-TR')
+      const kad = (u.kullanici_adi || '').toLocaleLowerCase('tr-TR')
+      return ad.includes(q) || kad.includes(q)
+    })
+    .slice(0, 6)
+})
+
+function mentionSec(uye) {
+  yeniAltSorumlu.value = uye.id
+  yeniAltGorev.value = yeniAltGorev.value.replace(/(?:^|\s)@[^\s@]*$/, (m) => (m.startsWith(' ') ? ' ' : ''))
+  mentionSeciliIndeks.value = 0
+  altGorevInputRef.value?.focus()
+}
+
+function altGorevTus(e) {
+  const liste = mentionOnerileri.value
+  if (!liste.length) return
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    mentionSeciliIndeks.value = (mentionSeciliIndeks.value + 1) % liste.length
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    mentionSeciliIndeks.value = (mentionSeciliIndeks.value - 1 + liste.length) % liste.length
+  } else if (e.key === 'Tab' || e.key === 'Enter') {
+    e.preventDefault()
+    const secilen = liste[mentionSeciliIndeks.value] || liste[0]
+    if (secilen) mentionSec(secilen)
+  } else if (e.key === 'Escape') {
+    e.stopPropagation()
+    yeniAltGorev.value = yeniAltGorev.value.replace(/(?:^|\s)@[^\s@]*$/, '')
+    mentionSeciliIndeks.value = 0
+  }
+}
 
 const uygunSprintler = computed(() => {
   if (!gorev.value) return []
@@ -56,10 +113,30 @@ const altGorevIlerleme = computed(() => {
   return Math.round((tamam / liste.length) * 100)
 })
 
-function altEkle() {
-  if (!gorev.value || !yeniAltGorev.value.trim()) return
-  altGorevEkle(gorev.value.id, yeniAltGorev.value)
-  yeniAltGorev.value = ''
+async function altEkle() {
+  if (!gorev.value || !yeniAltGorev.value.trim() || altGorevEkleniyor.value) return
+  altGorevHata.value = ''
+  altGorevEkleniyor.value = true
+  try {
+    await altGorevEkle(gorev.value.id, yeniAltGorev.value, yeniAltSorumlu.value || null)
+    yeniAltGorev.value = ''
+    yeniAltSorumlu.value = ''
+    mentionSeciliIndeks.value = 0
+  } catch (err) {
+    altGorevHata.value = err instanceof Error ? err.message : 'Alt görev eklenemedi.'
+  } finally {
+    altGorevEkleniyor.value = false
+  }
+}
+
+async function altSorumluDegistir(altId, sorumluId) {
+  if (!gorev.value) return
+  altGorevHata.value = ''
+  try {
+    await altGorevSorumluGuncelle(gorev.value.id, altId, sorumluId || null)
+  } catch (err) {
+    altGorevHata.value = err instanceof Error ? err.message : 'Alt görev sorumlusu güncellenemedi.'
+  }
 }
 
 function yorumGonder() {
@@ -200,31 +277,117 @@ function silVeKapat() {
               <div
                 v-for="sg in gorev.alt_gorevler"
                 :key="sg.id"
-                class="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/60"
+                class="flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/60"
               >
                 <input
                   type="checkbox"
                   :checked="sg.tamam"
-                  class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                   @change="altGorevDegistir(gorev.id, sg.id)"
                 />
-                <span class="text-sm flex-1" :class="sg.tamam ? 'line-through text-slate-400' : 'text-navy'">
+                <span class="text-sm flex-1 min-w-0 break-words" :class="sg.tamam ? 'line-through text-slate-400' : 'text-navy'">
                   {{ sg.baslik }}
                 </span>
-                <button
-                  type="button"
-                  class="text-slate-400 hover:text-rose-600 p-1 rounded"
-                  title="Alt görevi kaldır"
-                  @click="altGorevSil(gorev.id, sg.id)"
-                >
-                  <DuotoneIcon name="close" class="w-3.5 h-3.5" />
-                </button>
+
+                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                  <span
+                    v-if="sg.sorumlu && uyeBul(sg.sorumlu)"
+                    class="w-5 h-5 rounded-full bg-navy text-white text-[9px] font-bold grid place-items-center shrink-0"
+                    :title="uyeBul(sg.sorumlu).ad_soyad"
+                  >
+                    {{ basHarfler(uyeBul(sg.sorumlu).ad_soyad) }}
+                  </span>
+                  <select
+                    :value="sg.sorumlu || ''"
+                    class="text-[11px] font-medium rounded-full px-2 py-0.5 border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 max-w-[140px] truncate cursor-pointer"
+                    :class="
+                      sg.sorumlu && uyeBul(sg.sorumlu)
+                        ? 'bg-blue-50 text-blue-800 border-blue-200'
+                        : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                    "
+                    aria-label="Alt görev sorumlusu"
+                    @change="altSorumluDegistir(sg.id, $event.target.value)"
+                  >
+                    <option value="">Kişi etiketle</option>
+                    <option v-for="u in aktifUyeler" :key="u.id" :value="u.id">
+                      @{{ u.ad_soyad }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    class="text-slate-400 hover:text-rose-600 p-1 rounded shrink-0"
+                    title="Alt görevi kaldır"
+                    @click="altGorevSil(gorev.id, sg.id)"
+                  >
+                    <DuotoneIcon name="close" class="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            <form class="mt-2.5 flex gap-2" @submit.prevent="altEkle">
-              <input v-model="yeniAltGorev" class="input !py-1.5" placeholder="+ Alt görev ekle..." />
-              <button type="submit" class="btn-ghost !py-1.5 !px-3 !text-xs shrink-0">Ekle</button>
+            <form class="mt-2.5 space-y-2" @submit.prevent="altEkle">
+              <div class="relative flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <input
+                    ref="altGorevInputRef"
+                    v-model="yeniAltGorev"
+                    class="input !py-1.5 w-full"
+                    placeholder="+ Alt görev ekle... (@kişi yazarak etiketle)"
+                    @keydown="altGorevTus"
+                  />
+
+                  <!-- @etiketleme öneri listesi -->
+                  <div
+                    v-if="mentionOnerileri.length"
+                    class="absolute left-0 right-0 bottom-full mb-1.5 z-20 rounded-xl border border-slate-200 bg-white shadow-lg py-1 overflow-hidden"
+                  >
+                    <div class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                      Kişi etiketle (Enter / Tıkla)
+                    </div>
+                    <button
+                      v-for="(u, idx) in mentionOnerileri"
+                      :key="u.id"
+                      type="button"
+                      class="w-full px-2.5 py-1.5 text-left flex items-center gap-2 text-xs transition"
+                      :class="idx === mentionSeciliIndeks ? 'bg-blue-50 text-navy' : 'text-slate-700 hover:bg-slate-50'"
+                      @mousedown.prevent="mentionSec(u)"
+                    >
+                      <span class="w-5 h-5 rounded-full bg-navy text-white text-[9px] font-bold grid place-items-center shrink-0">
+                        {{ basHarfler(u.ad_soyad) }}
+                      </span>
+                      <span class="font-medium truncate">{{ u.ad_soyad }}</span>
+                      <span v-if="u.kullanici_adi" class="text-[11px] font-mono text-slate-400 ml-auto">@{{ u.kullanici_adi }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <select
+                  v-model="yeniAltSorumlu"
+                  class="input !py-1.5 !text-xs sm:w-44 shrink-0"
+                  :class="yeniAltSorumlu ? '!bg-blue-50 !border-blue-200 !text-blue-800 font-medium' : ''"
+                  aria-label="Yeni alt görev sorumlusu"
+                >
+                  <option value="">Kişi etiketle...</option>
+                  <option v-for="u in aktifUyeler" :key="u.id" :value="u.id">
+                    @{{ u.ad_soyad }}
+                  </option>
+                </select>
+
+                <button
+                  type="submit"
+                  class="btn-ghost !py-1.5 !px-3 !text-xs shrink-0"
+                  :disabled="!yeniAltGorev.trim() || altGorevEkleniyor"
+                >
+                  {{ altGorevEkleniyor ? '...' : 'Ekle' }}
+                </button>
+              </div>
+
+              <div
+                v-if="altGorevHata"
+                class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+              >
+                {{ altGorevHata }}
+              </div>
             </form>
           </div>
 

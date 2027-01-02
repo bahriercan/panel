@@ -199,20 +199,66 @@ export function useJira() {
     await gorevGuncelle(id, yama)
   }
 
-  async function altGorevEkle(gorevId, baslik) {
+  function altGorevKolonEksikMi(error) {
+    const code = error?.code || ''
+    const msg = (error?.message || '').toLowerCase()
+    return (
+      code === '42703' ||
+      code === 'PGRST204' ||
+      (msg.includes('sorumlu') && (msg.includes('column') || msg.includes('schema cache')))
+    )
+  }
+
+  async function altGorevEkle(gorevId, baslik, sorumlu = null) {
     const g = gorevBul(gorevId)
     if (!g || !baslik.trim()) return
+    const payload = {
+      issue_id: gorevId,
+      baslik: baslik.trim(),
+      tamam: false,
+      sira: g.alt_gorevler.length
+    }
+    if (sorumlu) payload.sorumlu = sorumlu
+
     const { data, error } = await supabase
       .from('issue_subtasks')
-      .insert({
-        issue_id: gorevId,
-        baslik: baslik.trim(),
-        tamam: false,
-        sira: g.alt_gorevler.length
-      })
+      .insert(payload)
       .select('*')
       .single()
-    if (!error && data) g.alt_gorevler.push(data)
+
+    if (error) {
+      if (sorumlu && altGorevKolonEksikMi(error)) {
+        throw new Error(
+          'Alt göreve kişi etiketlemek için önce 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+        )
+      }
+      throw new Error(error.message)
+    }
+    if (data) g.alt_gorevler.push(data)
+  }
+
+  async function altGorevSorumluGuncelle(gorevId, altId, sorumluId) {
+    const g = gorevBul(gorevId)
+    const sg = g?.alt_gorevler.find((x) => x.id === altId)
+    if (!sg) return
+    const eski = sg.sorumlu || null
+    const yeni = sorumluId || null
+    sg.sorumlu = yeni
+
+    const { error } = await supabase
+      .from('issue_subtasks')
+      .update({ sorumlu: yeni })
+      .eq('id', altId)
+
+    if (error) {
+      sg.sorumlu = eski
+      if (altGorevKolonEksikMi(error)) {
+        throw new Error(
+          'Alt göreve kişi etiketlemek için önce 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+        )
+      }
+      throw new Error(error.message)
+    }
   }
 
   async function altGorevDegistir(gorevId, altId) {
@@ -411,6 +457,7 @@ export function useJira() {
     gorevTasi,
     gorevSil,
     altGorevEkle,
+    altGorevSorumluGuncelle,
     altGorevDegistir,
     altGorevSil,
     yorumEkle,

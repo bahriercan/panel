@@ -120,9 +120,16 @@ export function useJira() {
           ? sg.sorumlular
           : sg.sorumlu
             ? [sg.sorumlu]
-            : []
+            : [],
+        tamamlayanlar: Array.isArray(sg.tamamlayanlar) ? sg.tamamlayanlar : []
       }))
-      const comList = (comments || []).map((c) => ({ ...c, tarih: c.created_at }))
+      const comList = (comments || []).map((c) => ({
+        ...c,
+        tarih: c.created_at,
+        subtask_id: c.subtask_id || null,
+        harici_link: c.harici_link || '',
+        dosyalar: Array.isArray(c.dosyalar) ? c.dosyalar : []
+      }))
 
       state.gorevler = (issues || []).map((row) =>
         issueSatirDonustur(
@@ -246,7 +253,8 @@ export function useJira() {
     if (data) {
       g.alt_gorevler.push({
         ...data,
-        sorumlular: Array.isArray(data.sorumlular) ? data.sorumlular : temiz
+        sorumlular: Array.isArray(data.sorumlular) ? data.sorumlular : temiz,
+        tamamlayanlar: Array.isArray(data.tamamlayanlar) ? data.tamamlayanlar : []
       })
     }
   }
@@ -275,6 +283,50 @@ export function useJira() {
     }
   }
 
+  async function altGorevKisiTamamDegistir(gorevId, altId, uyeId, zorlaTamam = null) {
+    const g = gorevBul(gorevId)
+    const sg = g?.alt_gorevler.find((x) => x.id === altId)
+    if (!sg || !uyeId) return
+
+    const eskiTamamlayanlar = Array.isArray(sg.tamamlayanlar) ? [...sg.tamamlayanlar] : []
+    const eskiTamam = Boolean(sg.tamam)
+    const varMi = eskiTamamlayanlar.includes(uyeId)
+    const hedefTamam = zorlaTamam !== null ? Boolean(zorlaTamam) : !varMi
+
+    if (hedefTamam === varMi) return
+
+    const yeniTamamlayanlar = hedefTamam
+      ? [...eskiTamamlayanlar, uyeId]
+      : eskiTamamlayanlar.filter((id) => id !== uyeId)
+
+    const sorumlular = Array.isArray(sg.sorumlular) ? sg.sorumlular : []
+    const hepsiTamam =
+      sorumlular.length > 0
+        ? sorumlular.every((id) => yeniTamamlayanlar.includes(id))
+        : eskiTamam
+
+    sg.tamamlayanlar = yeniTamamlayanlar
+    sg.tamam = hepsiTamam
+
+    const { error } = await supabase
+      .from('issue_subtasks')
+      .update({ tamamlayanlar: yeniTamamlayanlar, tamam: hepsiTamam })
+      .eq('id', altId)
+
+    if (error) {
+      sg.tamamlayanlar = eskiTamamlayanlar
+      sg.tamam = eskiTamam
+      const code = error?.code || ''
+      const msg = (error?.message || '').toLowerCase()
+      if (code === '42703' || code === 'PGRST204' || msg.includes('tamamlayanlar')) {
+        throw new Error(
+          'Kişi bazlı teslim takibi için önce 005_task_collaboration.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+        )
+      }
+      throw new Error(error.message)
+    }
+  }
+
   async function altGorevDegistir(gorevId, altId) {
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
@@ -290,21 +342,109 @@ export function useJira() {
     await supabase.from('issue_subtasks').delete().eq('id', altId)
   }
 
-  async function yorumEkle(gorevId, metin) {
+  async function yorumEkle(gorevId, veri) {
     const g = gorevBul(gorevId)
-    if (!g || !metin.trim()) return
+    if (!g) return
+
+    const opts = typeof veri === 'string' ? { metin: veri } : (veri || {})
+    const metin = (opts.metin || '').trim()
+    const hamLink = (opts.harici_link || '').trim()
+    const secilenDosyalar = Array.isArray(opts.dosyalar) ? opts.dosyalar : []
+    const subtaskId = opts.subtask_id || null
+
+    if (!metin && !hamLink && !secilenDosyalar.length) return
+
+    if (hamLink && /^(javascript|data|vbscript):/i.test(hamLink)) {
+      throw new Error('Geçersiz bağlantı adresi.')
+    }
+    const hariciLink = hamLink
+      ? /^(https?:\/\/|mailto:)/i.test(hamLink)
+        ? hamLink
+        : `https://${hamLink}`
+      : ''
+
+    const uid = authState.user?.id || null
+    const yuklenenDosyalar = []
+    for (const file of secilenDosyalar) {
+      const temizAd = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const storagePath = `issues/${gorevId}/${Date.now()}_${temizAd}`
+      const { error: upErr } = await supabase.storage.from('club-files').upload(storagePath, file)
+      if (upErr) throw new Error(`Dosya yüklenemedi (${file.name}): ${upErr.message}`)
+      yuklenenDosyalar.push({
+        storage_path: storagePath,
+        dosya_adi: file.name,
+        boyut_bytes: file.size || 0
+      })
+    }
+
+    const payload = {
+      issue_id: gorevId,
+      yazar: uid,
+      metin: metin || (yuklenenDosyalar.length ? 'Dosya paylaşıldı.' : 'Bağlantı paylaşıldı.')
+    }
+    if (subtaskId) payload.subtask_id = subtaskId
+    if (hariciLink) payload.harici_link = hariciLink
+    if (yuklenenDosyalar.length) payload.dosyalar = yuklenenDosyalar
+
     const { data, error } = await supabase
       .from('issue_comments')
-      .insert({
-        issue_id: gorevId,
-        yazar: authState.user?.id || null,
-        metin: metin.trim()
-      })
+      .insert(payload)
       .select('*')
       .single()
-    if (!error && data) {
-      g.yorumlar.push({ ...data, tarih: data.created_at, yazar_ad: authState.user?.ad_soyad })
+
+    if (error) {
+      const code = error?.code || ''
+      const msg = (error?.message || '').toLowerCase()
+      if (
+        code === '42703' ||
+        code === 'PGRST204' ||
+        msg.includes('subtask_id') ||
+        msg.includes('harici_link') ||
+        msg.includes('dosyalar')
+      ) {
+        throw new Error(
+          'Paylaşımlara dosya, link ve alt görev bağlantısı eklemek için önce 005_task_collaboration.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+        )
+      }
+      throw new Error(error.message)
     }
+
+    if (data) {
+      g.yorumlar.push({
+        ...data,
+        tarih: data.created_at,
+        yazar_ad: authState.user?.ad_soyad,
+        subtask_id: data.subtask_id || subtaskId || null,
+        harici_link: data.harici_link || hariciLink || '',
+        dosyalar: Array.isArray(data.dosyalar) ? data.dosyalar : yuklenenDosyalar
+      })
+    }
+
+    // Üye kendi etiketlendiği alt görev için paylaşım yaptıysa teslim durumunu otomatik işaretle
+    if (subtaskId && uid) {
+      const sg = g.alt_gorevler.find((x) => x.id === subtaskId)
+      if (sg && (sg.sorumlular || []).includes(uid) && !(sg.tamamlayanlar || []).includes(uid)) {
+        try {
+          await altGorevKisiTamamDegistir(gorevId, subtaskId, uid, true)
+        } catch {
+          // Migration henüz uygulanmadıysa paylaşım yine de kayıtlı kalsın
+        }
+      }
+    }
+  }
+
+  async function yorumSil(gorevId, yorumId) {
+    const g = gorevBul(gorevId)
+    if (!g) return
+    const { error } = await supabase.from('issue_comments').delete().eq('id', yorumId)
+    if (error) throw new Error(error.message)
+    g.yorumlar = g.yorumlar.filter((y) => y.id !== yorumId)
+  }
+
+  async function gorevDosyaIndirmeLinki(storagePath) {
+    const { data, error } = await supabase.storage.from('club-files').createSignedUrl(storagePath, 300)
+    if (error) throw new Error(error.message)
+    return data.signedUrl
   }
 
   // ---- Admin işlemleri ----
@@ -472,9 +612,12 @@ export function useJira() {
     gorevSil,
     altGorevEkle,
     altGorevSorumlularGuncelle,
+    altGorevKisiTamamDegistir,
     altGorevDegistir,
     altGorevSil,
     yorumEkle,
+    yorumSil,
+    gorevDosyaIndirmeLinki,
     sutunEkle,
     sutunYenidenAdlandir,
     sutunSirala,

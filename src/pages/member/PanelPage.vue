@@ -22,7 +22,48 @@ const { state: jiraState, tamamlandiMi } = useJira()
 const base = import.meta.env.BASE_URL
 
 const seciliGorevId = ref(null)
+const seciliGorevSekme = ref('genel')
+const seciliAltGorevId = ref(null)
 const gorevOlusturAcik = ref(false)
+
+function gorevDetayAc(gorevId, sekme = 'genel', altGorevId = null) {
+  seciliGorevSekme.value = sekme
+  seciliAltGorevId.value = altGorevId
+  seciliGorevId.value = gorevId
+}
+
+function gorevDetayKapat() {
+  seciliGorevId.value = null
+  seciliGorevSekme.value = 'genel'
+  seciliAltGorevId.value = null
+}
+
+// ---- Senden Beklenenler (Etiketlendiğin alt görevler) ----
+const sendenBeklenenler = computed(() => {
+  const uid = state.user?.id
+  if (!uid) return []
+  const liste = []
+  for (const g of acikGorevler.value) {
+    for (const sg of g.alt_gorevler || []) {
+      if ((sg.sorumlular || []).includes(uid)) {
+        const teslimEtti = (sg.tamamlayanlar || []).includes(uid) || sg.tamam
+        liste.push({
+          id: `${g.id}:${sg.id}`,
+          gorevId: g.id,
+          altGorevId: sg.id,
+          kod: g.kod,
+          gorevBaslik: g.baslik,
+          altBaslik: sg.baslik,
+          sonTarih: g.son_tarih,
+          teslimEtti,
+          teslimSayisi: (sg.tamamlayanlar || []).filter((id) => (sg.sorumlular || []).includes(id)).length,
+          toplamKisi: (sg.sorumlular || []).length
+        })
+      }
+    }
+  }
+  return liste.sort((a, b) => Number(a.teslimEtti) - Number(b.teslimEtti))
+})
 
 // ---- Selamlama ----
 const selamlama = computed(() => {
@@ -271,6 +312,80 @@ function tamTarihEtiket(isoStr) {
                 · <strong class="font-bold text-[#13245B]">{{ yaklasanEtkinlikler.length }} Toplantı</strong>
               </span>
             </p>
+          </div>
+        </section>
+
+        <!-- 1.2 Senden Beklenenler (Etiketlendiğin Alt Görevler) -->
+        <section v-if="sendenBeklenenler.length" class="card p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-[#DCE3F0] text-[#13245B] grid place-items-center shrink-0">
+                <DuotoneIcon name="task" class="w-5 h-5" />
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-display text-base font-bold text-[#13245B] truncate">Senden Beklenenler</h2>
+                  <span class="px-2 py-0.5 rounded-full bg-[#EEF2F7] font-mono text-[11px] font-semibold text-[#13245B]">
+                    {{ sendenBeklenenler.filter((x) => !x.teslimEtti).length }} bekliyor
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500">Etiketlendiğin alt görevlere doğrudan araştırma, dosya veya not ekle.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div
+              v-for="item in sendenBeklenenler"
+              :key="item.id"
+              class="rounded-[10px] border px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition"
+              :class="
+                item.teslimEtti
+                  ? 'border-emerald-200/80 bg-emerald-50/40'
+                  : 'border-[#DCE3F0] bg-[#F7F9FD] hover:border-[#5A81DB]/50'
+              "
+            >
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#13245B] text-white font-mono text-[10px] font-semibold">
+                    {{ item.kod }}
+                  </span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                    :class="
+                      item.teslimEtti
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-800'
+                    "
+                  >
+                    {{ item.teslimEtti ? 'Teslim Ettin' : 'Teslim Bekliyor' }}
+                  </span>
+                  <span v-if="item.sonTarih" class="text-[11px] font-mono text-slate-500">
+                    Son tarih: {{ kisaTarih(item.sonTarih) }}
+                  </span>
+                  <span class="text-[11px] font-mono text-slate-400">
+                    · {{ item.teslimSayisi }}/{{ item.toplamKisi }} ekip teslimi
+                  </span>
+                </div>
+                <div class="font-display font-semibold text-sm text-[#13245B] leading-snug">
+                  {{ item.altBaslik }}
+                </div>
+                <div class="text-xs text-slate-500 truncate">{{ item.gorevBaslik }}</div>
+              </div>
+
+              <button
+                type="button"
+                class="shrink-0 px-3.5 py-2 rounded-[8px] text-xs font-semibold transition"
+                :class="
+                  item.teslimEtti
+                    ? 'bg-white border border-slate-200 text-[#13245B] hover:bg-slate-50'
+                    : 'bg-[#5A81DB] hover:bg-[#496EC7] text-white shadow-xs'
+                "
+                @click="gorevDetayAc(item.gorevId, 'paylasimlar', item.altGorevId)"
+              >
+                {{ item.teslimEtti ? 'Paylaşımları Gör' : 'Çalışma Ekle' }}
+              </button>
+            </div>
           </div>
         </section>
 
@@ -791,7 +906,12 @@ function tamTarihEtiket(isoStr) {
       </aside>
     </div>
 
-    <IssueDetailModal :gorev-id="seciliGorevId" @close="seciliGorevId = null" />
+    <IssueDetailModal
+      :gorev-id="seciliGorevId"
+      :initial-tab="seciliGorevSekme"
+      :initial-subtask-id="seciliAltGorevId"
+      @close="gorevDetayKapat"
+    />
     <IssueCreateModal
       :open="gorevOlusturAcik"
       :default-tur="seciliAlan"

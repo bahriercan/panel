@@ -31,3 +31,203 @@
     @apply rounded-[10px] border border-[#E4EAF3] bg-white shadow-[0_6px_24px_rgba(19,36,91,0.04)];
   }
 }
+
+/* ==================== KARANLIK MOD (Deep Midnight Navy) ==================== */
+html.dark body,
+html.dark .bg-\[\#EEF2F7\] {
+  background-color: #0b1224 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark header.bg-\[\#13245B\] {
+  background-color: #080f20 !important;
+  border-bottom: 1px solid #1e2d4f;
+}
+
+html.dark .card,
+html.dark .bg-white {
+  background-color: #131d36 !important;
+  border-color: #243356 !important;
+  box-shadow: 0 8px 28px rgba(2, 6, 20, 0.35);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-\[\#F8FAFE\],
+html.dark .bg-\[\#F7F9FD\],
+html.dark .bg-\[\#F3F6FC\] {
+  background-color: #0f182e !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
+html.dark .bg-\[\#EEF2F8\],
+html.dark .bg-\[\#E3E9F4\],
+html.dark .bg-\[\#DCE3F0\] {
+  background-color: #1a2747 !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #26365c !important;
+}
+
+html.dark .text-navy,
+html.dark .text-\[\#13245B\],
+html.dark .text-\[\#244379\] {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-\[\#4E6188\],
+html.dark .text-\[\#5B6F96\] {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-\[\#6A7D9F\] {
+  color: #94a3b8 !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .border-\[\#E4EAF3\],
+html.dark .border-\[\#E2E9F3\],
+html.dark .border-\[\#DCE3F0\],
+html.dark .border-\[\#D5DFEE\],
+html.dark .border-\[\#D3DDEC\] {
+  border-color: #243356 !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1f2e4f !important;
+}
+
+html.dark .input {
+  background-color: #0d1529 !important;
+  border-color: #2a3b63 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .input:focus {
+  background-color: #101b33 !important;
+  border-color: #5a81db !important;
+}
+
+html.dark .input:disabled {
+  background-color: #131d36 !important;
+  color: #94a3b8 !important;
+}
+
+html.dark .btn-ghost,
+html.dark .btn-outline {
+  background-color: #182545 !important;
+  border-color: #2d406b !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark .btn-ghost:hover,
+html.dark .btn-outline:hover {
+  background-color: #20315a !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-\[\#EEF2F7\]:hover,
+html.dark .hover\:bg-\[\#F3F6FC\]:hover,
+html.dark .hover\:bg-\[\#F8FAFE\]:hover {
+  background-color: #1b2a4d !important;
+}
+
+/* Pastel durum rozetlerini karanlık moda uyarla */
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/60 {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+  color: #93c5fd !important;
+}
+html.dark .border-blue-200,
+html.dark .border-blue-300 {
+  border-color: rgba(96, 165, 250, 0.32) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #6ee7b7 !important;
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fcd34d !important;
+}
+html.dark .border-amber-200 {
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+html.dark .text-rose-700,
+html.dark .text-rose-800 {
+  color: #fda4af !important;
+}
+html.dark .border-rose-200 {
+  border-color: rgba(251, 113, 133, 0.3) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+html.dark .text-violet-700 {
+  color: #c4b5fd !important;
+}
+html.dark .border-violet-200 {
+  border-color: rgba(167, 139, 250, 0.32) !important;
+}
+
+html.dark .bg-teal-50 {
+  background-color: rgba(20, 184, 166, 0.16) !important;
+}
+html.dark .text-teal-700 {
+  color: #5eead4 !important;
+}
+
+html.dark .bg-indigo-50 {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+html.dark .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+
+/* Yazdırmada (PDF) her zaman temiz aydınlık tema kullan */
+@media print {
+  html.dark body,
+  html.dark .card,
+  html.dark .bg-white {
+    background-color: #ffffff !important;
+    color: #13245b !important;
+  }
+}

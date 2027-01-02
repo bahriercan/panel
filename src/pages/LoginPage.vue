@@ -3,10 +3,12 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { site } from '../config/site.js'
 import { useAuth } from '../stores/auth.js'
+import { useTheme } from '../stores/theme.js'
 import DuotoneIcon from '../components/DuotoneIcon.vue'
 import ClubLogo from '../components/ClubLogo.vue'
 
 const { state, login } = useAuth()
+const { isDark, toggleTheme } = useTheme()
 const router = useRouter()
 
 const kullaniciAdi = ref('')
@@ -44,13 +46,24 @@ async function girisYap() {
           </span>
         </div>
 
-        <a
-          :href="site.vitrinUrl"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[#5A81DB] hover:bg-[#486EC8] text-white text-xs font-semibold transition"
-        >
-          <span>Tanıtım Vitrini</span>
-          <span>↗</span>
-        </a>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            :aria-label="isDark ? 'Aydınlık moda geç' : 'Karanlık moda geç'"
+            :title="isDark ? 'Aydınlık mod' : 'Karanlık mod'"
+            class="p-2 rounded-[8px] text-white/90 hover:text-white hover:bg-white/10 transition"
+            @click="toggleTheme"
+          >
+            <DuotoneIcon :name="isDark ? 'sun' : 'moon'" class="w-4 h-4" />
+          </button>
+          <a
+            :href="site.vitrinUrl"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[#5A81DB] hover:bg-[#486EC8] text-white text-xs font-semibold transition"
+          >
+            <span>Tanıtım Vitrini</span>
+            <span>↗</span>
+          </a>
+        </div>
       </div>
     </header>
 
@@ -58,7 +71,7 @@ async function girisYap() {
     <div class="flex-1 flex flex-col justify-center items-center p-4">
       <div class="w-full max-w-md space-y-5">
         <div class="card px-7 py-6 flex items-center gap-4">
-          <ClubLogo variant="navy" size-class="h-12 w-auto shrink-0 object-contain" />
+          <ClubLogo :variant="isDark ? 'header' : 'navy'" size-class="h-12 w-auto shrink-0 object-contain" />
           <div>
             <h1 class="font-display text-lg sm:text-xl font-bold text-[#13245B]">Üye &amp; Görev Paneli</h1>
             <p class="text-xs text-slate-500 mt-0.5">Jira görev panosu, toplantı arşivi ve kulüp dokümanları</p>

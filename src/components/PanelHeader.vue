@@ -5,6 +5,7 @@ import { site, memberNav, adminNav } from '../config/site.js'
 import { useAuth, rolEtiketi } from '../stores/auth.js'
 import { useClub } from '../stores/club.js'
 import { useJira } from '../stores/jira.js'
+import { useTheme } from '../stores/theme.js'
 import { kisaTarih, saat } from '../lib/format.js'
 import DuotoneIcon from './DuotoneIcon.vue'
 import ClubLogo from './ClubLogo.vue'
@@ -12,6 +13,7 @@ import ClubLogo from './ClubLogo.vue'
 const emit = defineEmits(['open-search'])
 
 const { state, isAdmin, logout } = useAuth()
+const { isDark, toggleTheme } = useTheme()
 const {
   state: clubState,
   bolumGorebilirMi,
@@ -174,6 +176,18 @@ async function doLogout() {
           <DuotoneIcon name="search" class="w-4 h-4 shrink-0" />
           <span class="hidden md:inline text-white/75">Ara…</span>
           <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-white/80">⌘K</kbd>
+        </button>
+
+        <!-- Karanlık / Aydınlık Mod Değiştirici -->
+        <button
+          v-if="state.user"
+          type="button"
+          :aria-label="isDark ? 'Aydınlık moda geç' : 'Karanlık moda geç'"
+          :title="isDark ? 'Aydınlık mod' : 'Karanlık mod'"
+          class="p-2 rounded-[8px] text-white/90 hover:text-white hover:bg-white/10 transition"
+          @click="toggleTheme"
+        >
+          <DuotoneIcon :name="isDark ? 'sun' : 'moon'" class="w-4 h-4" />
         </button>
 
         <!-- Kullanım Kılavuzu kısayolu -->
@@ -344,6 +358,14 @@ async function doLogout() {
             <RouterLink to="/kilavuz" class="block px-3 py-2 rounded-md hover:bg-[#EEF2F7] text-[#13245B] font-medium">
               Kullanım Kılavuzu
             </RouterLink>
+            <button
+              type="button"
+              class="w-full text-left px-3 py-2 rounded-md hover:bg-[#EEF2F7] text-[#13245B] font-medium inline-flex items-center justify-between"
+              @click="toggleTheme"
+            >
+              <span>{{ isDark ? 'Aydınlık Mod' : 'Karanlık Mod' }}</span>
+              <DuotoneIcon :name="isDark ? 'sun' : 'moon'" class="w-4 h-4 text-[#5A81DB]" />
+            </button>
             <a
               :href="site.vitrinUrl"
               target="_blank"

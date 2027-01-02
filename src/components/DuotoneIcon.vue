@@ -290,6 +290,15 @@ defineProps({
       <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
     </template>
 
+    <!-- Karanlık / Aydınlık Mod -->
+    <template v-else-if="name === 'moon'">
+      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" fill-opacity="0.2" />
+    </template>
+    <template v-else-if="name === 'sun'">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22" />
+      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </template>
+
     <!-- Kontroller: Kapat & Yön Okları -->
     <template v-else-if="name === 'close'">
       <line x1="18" y1="6" x2="6" y2="18" />

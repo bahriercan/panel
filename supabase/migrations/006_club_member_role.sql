@@ -100,9 +100,14 @@ as $$
     );
 $$;
 
-revoke all on function private.is_team_member() from public, anon, authenticated;
-revoke all on function private.club_can_view(text) from public, anon, authenticated;
-revoke all on function private.club_can_view_cat(text, text, text) from public, anon, authenticated;
+revoke all on function private.is_team_member() from public, anon;
+revoke all on function private.club_can_view(text) from public, anon;
+revoke all on function private.club_can_view_cat(text, text, text) from public, anon;
+
+grant usage on schema private to authenticated;
+grant execute on function private.is_team_member() to authenticated;
+grant execute on function private.club_can_view(text) to authenticated;
+grant execute on function private.club_can_view_cat(text, text, text) to authenticated;
 
 -- 4) RLS Politikalarını Güncelle (Kulüp Üyesi yalnızca izin verilenleri OKUR, asla YAZAMAZ)
 

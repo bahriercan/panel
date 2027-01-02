@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
       const sifre = String(body.sifre || '')
       const ekip = String(body.ekip || 'Yazılım').trim()
       const rol = body.rol === undefined ? 'uye' : body.rol
-      if (rol !== 'admin' && rol !== 'uye') {
+      if (rol !== 'admin' && rol !== 'uye' && rol !== 'kulup_uyesi') {
         return jsonResponse({ error: 'Geçersiz rol.' }, 400)
       }
 
@@ -199,7 +199,7 @@ Deno.serve(async (req: Request) => {
       const userId = String(body.user_id || '')
       const rol = body.rol
       if (!userId) return jsonResponse({ error: 'Kullanıcı ID gerekli.' }, 400)
-      if (rol !== 'admin' && rol !== 'uye') {
+      if (rol !== 'admin' && rol !== 'uye' && rol !== 'kulup_uyesi') {
         return jsonResponse({ error: 'Geçersiz rol.' }, 400)
       }
       if (userId === callerProfile.id && rol !== 'admin') {

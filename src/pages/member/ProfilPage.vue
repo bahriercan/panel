@@ -4,7 +4,7 @@ import PageHeader from '../../components/PageHeader.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import IssueDetailModal from '../../components/jira/IssueDetailModal.vue'
-import { useAuth } from '../../stores/auth.js'
+import { useAuth, rolEtiketi } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
 import { kisaTarih, basHarfler, renk } from '../../lib/format.js'
@@ -86,7 +86,7 @@ async function sifreGuncelle() {
       <div class="pt-3 border-t border-slate-100 space-y-2.5 text-sm">
         <div class="flex justify-between">
           <span class="text-slate-500">Rol</span>
-          <span class="font-semibold text-navy">{{ state.user?.rol === 'admin' ? 'Admin' : 'Üye' }}</span>
+          <span class="font-semibold text-navy">{{ rolEtiketi(state.user?.rol) }}</span>
         </div>
         <div v-if="state.user?.ekip" class="flex justify-between">
           <span class="text-slate-500">Ekip</span>

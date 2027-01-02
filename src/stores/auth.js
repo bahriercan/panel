@@ -62,9 +62,18 @@ export function ensureAuthReady() {
   return initPromise
 }
 
+export function rolEtiketi(rol) {
+  if (rol === 'admin') return 'Admin'
+  if (rol === 'kulup_uyesi') return 'Kulüp Üyesi'
+  return 'TEKNOFEST Takımı'
+}
+
 export function useAuth() {
   const isLoggedIn = computed(() => !!state.user)
   const isAdmin = computed(() => state.user?.rol === 'admin')
+  const isTeamMember = computed(() => state.user?.rol === 'admin' || state.user?.rol === 'uye')
+  const isClubMember = computed(() => state.user?.rol === 'kulup_uyesi')
+  const canWrite = computed(() => isTeamMember.value)
 
   async function login(kullaniciAdi, sifre) {
     const email = kullaniciAdiToEmail(kullaniciAdi)
@@ -118,6 +127,10 @@ export function useAuth() {
     state,
     isLoggedIn,
     isAdmin,
+    isTeamMember,
+    isClubMember,
+    canWrite,
+    rolEtiketi,
     login,
     logout,
     changePassword,

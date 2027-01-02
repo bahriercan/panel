@@ -36,7 +36,7 @@ const {
   gorevDosyaIndirmeLinki
 } = useJira()
 
-const { state: authState, isAdmin } = useAuth()
+const { state: authState, isAdmin, canWrite } = useAuth()
 
 const gorev = computed(() => (props.gorevId ? gorevBul(props.gorevId) : null))
 const aktifUyeler = computed(() => uyeler.value.filter((u) => u.aktif))
@@ -448,12 +448,13 @@ function silVeKapat() {
         <div class="lg:col-span-8 p-5 sm:p-6 space-y-5">
           <div>
             <label class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Başlık</label>
-            <textarea
-              :value="gorev.baslik"
-              rows="2"
-              class="mt-1 w-full font-display text-lg sm:text-xl font-bold text-navy bg-transparent border border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1.5 -mx-2.5 focus:outline-none transition resize-none leading-snug"
-              @change="gorevGuncelle(gorev.id, { baslik: $event.target.value })"
-            ></textarea>
+              <textarea
+                :value="gorev.baslik"
+                rows="2"
+                :disabled="!canWrite"
+                class="mt-1 w-full font-display text-lg sm:text-xl font-bold text-navy bg-transparent border border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1.5 -mx-2.5 focus:outline-none transition resize-none leading-snug disabled:hover:border-transparent"
+                @change="canWrite && gorevGuncelle(gorev.id, { baslik: $event.target.value })"
+              ></textarea>
           </div>
 
           <!-- 3 Sekme Çubuğu -->
@@ -517,9 +518,10 @@ function silVeKapat() {
               <textarea
                 :value="gorev.aciklama"
                 rows="3"
+                :disabled="!canWrite"
                 placeholder="Teknik detaylar, kabul kriterleri veya bağlantılar..."
-                class="input mt-1.5"
-                @change="gorevGuncelle(gorev.id, { aciklama: $event.target.value })"
+                class="input mt-1.5 disabled:bg-slate-50"
+                @change="canWrite && gorevGuncelle(gorev.id, { aciklama: $event.target.value })"
               ></textarea>
             </div>
 
@@ -653,7 +655,7 @@ function silVeKapat() {
                 </div>
               </div>
 
-              <form class="mt-2.5 space-y-2" @submit.prevent="altEkle">
+              <form v-if="canWrite" class="mt-2.5 space-y-2" @submit.prevent="altEkle">
                 <div class="relative flex flex-col sm:flex-row gap-2">
                   <div class="relative flex-1">
                     <input
@@ -747,7 +749,7 @@ function silVeKapat() {
           <!-- SEKME 2: PAYLAŞIMLAR (YORUM + DOSYA + LİNK + FİLTRE) -->
           <div v-else-if="aktifSekme === 'paylasimlar'" class="space-y-4">
             <!-- Paylaşım Ekleme Formu -->
-            <form class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3" @submit.prevent="yorumGonder">
+            <form v-if="canWrite" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3" @submit.prevent="yorumGonder">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-semibold text-navy">Çalışma / Araştırma Paylaş</span>
                 <select

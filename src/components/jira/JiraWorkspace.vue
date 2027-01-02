@@ -17,7 +17,7 @@ const props = defineProps({
 })
 
 const { state, gorevOncelikleri } = useJira()
-const { state: authState } = useAuth()
+const { state: authState, canWrite } = useAuth()
 const { state: clubState } = useClub()
 const projeler = computed(() => clubState.projeler)
 const uyeler = computed(() => clubState.uyeler)
@@ -114,9 +114,12 @@ function filtreleriSifirla() {
         </button>
       </div>
 
-      <button type="button" class="btn-primary !py-2 !px-3.5 !text-xs" @click="yeniGorevAc()">
+      <button v-if="canWrite" type="button" class="btn-primary !py-2 !px-3.5 !text-xs" @click="yeniGorevAc()">
         + Yeni Görev
       </button>
+      <span v-else class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+        Salt Okunur · Kulüp Üyesi
+      </span>
     </div>
 
     <!-- Filtre çubuğu -->

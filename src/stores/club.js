@@ -2,6 +2,17 @@ import { reactive, computed } from 'vue'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from './auth.js'
 
+const varsayilanKulupIzinleri = () => ({
+  gorevler: false,
+  projeler: false,
+  takvim: false,
+  dokumanlar: false,
+  analiz: false,
+  envanter_butce: false,
+  dokuman_kategorileri: [],
+  etkinlik_turleri: []
+})
+
 const varsayilanAyarlar = () => ({
   kulupAdi: 'GAÜ Teknoloji Kulübü',
   kisaAd: 'GAÜ',
@@ -33,6 +44,7 @@ const state = reactive({
   duyurular: [],
   galeri: [],
   ayarlar: varsayilanAyarlar(),
+  kulupIzinleri: varsayilanKulupIzinleri(),
   envanter: [],
   butce: [],
   teslimler: [],
@@ -58,7 +70,20 @@ function slugUret(metin) {
 }
 
 export function useClub() {
-  const { state: authState, isAdmin } = useAuth()
+  const { state: authState, isAdmin, isTeamMember } = useAuth()
+
+  function bolumGorebilirMi(bolum) {
+    if (!bolum) return true
+    if (isTeamMember.value) return true
+    return Boolean(state.kulupIzinleri?.[bolum])
+  }
+
+  function kategoriGorebilirMi(bolum, diziAnahtari, slug) {
+    if (isTeamMember.value) return true
+    if (!bolumGorebilirMi(bolum)) return false
+    const liste = state.kulupIzinleri?.[diziAnahtari]
+    return Array.isArray(liste) && liste.includes(slug)
+  }
 
   const etkinlikTurleri = computed(() =>
     state.kategoriler.filter((k) => k.kapsam === 'etkinlik' && !k.arsiv).sort((a, b) => a.sira - b.sira)
@@ -108,7 +133,7 @@ export function useClub() {
         supabase.from('document_files').select('*').order('created_at', { ascending: true }),
         supabase.from('announcements').select('*').order('tarih', { ascending: false }),
         supabase.from('gallery').select('*').order('tarih', { ascending: false }),
-        supabase.from('site_settings').select('*').eq('anahtar', 'genel').maybeSingle(),
+        supabase.from('site_settings').select('anahtar, deger').in('anahtar', ['genel', 'kulup_izinleri']),
         supabase.from('inventory_items').select('*').order('created_at', { ascending: false }),
         supabase.from('budget_entries').select('*').order('tarih', { ascending: false }),
         supabase.from('milestones').select('*').order('hedef_tarih', { ascending: true }),
@@ -167,12 +192,30 @@ export function useClub() {
       state.bildirimler = notRes?.data || []
       state.faz2Hazir = !invRes?.error || invRes.error.code !== 'PGRST205'
 
-      if (settings?.deger) {
+      const settingsRows = Array.isArray(settings) ? settings : settings ? [settings] : []
+      const genelRow = settingsRows.find((r) => r.anahtar === 'genel')
+      const izinRow = settingsRows.find((r) => r.anahtar === 'kulup_izinleri')
+
+      if (genelRow?.deger) {
         state.ayarlar = {
           ...varsayilanAyarlar(),
-          ...settings.deger,
-          sosyal: { ...varsayilanAyarlar().sosyal, ...(settings.deger.sosyal || {}) }
+          ...genelRow.deger,
+          sosyal: { ...varsayilanAyarlar().sosyal, ...(genelRow.deger.sosyal || {}) }
         }
+      }
+      if (izinRow?.deger) {
+        state.kulupIzinleri = {
+          ...varsayilanKulupIzinleri(),
+          ...izinRow.deger,
+          dokuman_kategorileri: Array.isArray(izinRow.deger.dokuman_kategorileri)
+            ? izinRow.deger.dokuman_kategorileri
+            : [],
+          etkinlik_turleri: Array.isArray(izinRow.deger.etkinlik_turleri)
+            ? izinRow.deger.etkinlik_turleri
+            : []
+        }
+      } else {
+        state.kulupIzinleri = varsayilanKulupIzinleri()
       }
       state.yuklendi = true
     } catch (e) {
@@ -185,6 +228,7 @@ export function useClub() {
   function sifirla() {
     state.hata = ''
     state.ayarlar = varsayilanAyarlar()
+    state.kulupIzinleri = varsayilanKulupIzinleri()
     state.uyeler = []
     state.projeler = []
     state.kategoriler = []
@@ -801,8 +845,50 @@ export function useClub() {
     return data
   }
 
+  async function kulupIzinleriKaydet(yeniIzinler) {
+    if (!isAdmin.value) throw new Error('Bu işlem için Admin yetkisi gerekiyor.')
+    const temiz = {
+      ...varsayilanKulupIzinleri(),
+      ...yeniIzinler,
+      dokuman_kategorileri: Array.isArray(yeniIzinler?.dokuman_kategorileri)
+        ? [...new Set(yeniIzinler.dokuman_kategorileri)]
+        : [],
+      etkinlik_turleri: Array.isArray(yeniIzinler?.etkinlik_turleri)
+        ? [...new Set(yeniIzinler.etkinlik_turleri)]
+        : []
+    }
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert(
+        { anahtar: 'kulup_izinleri', deger: temiz, updated_at: new Date().toISOString() },
+        { onConflict: 'anahtar' }
+      )
+    if (error) throw new Error(error.message)
+    state.kulupIzinleri = temiz
+  }
+
+  async function uyeRolGuncelle(userId, yeniRol) {
+    if (!isAdmin.value) throw new Error('Bu işlem için Admin yetkisi gerekiyor.')
+    try {
+      await uyeYonetimCagir({ action: 'set_role', user_id: userId, rol: yeniRol })
+    } catch {
+      // manage-member Edge Function henüz güncellenmediyse veya yayınlanmadıysa doğrudan profiles güncelle
+      const { error } = await supabase
+        .from('profiles')
+        .update({ rol: yeniRol })
+        .eq('id', userId)
+      if (error) throw new Error(error.message)
+      const u = state.uyeler.find((x) => x.id === userId)
+      if (u) u.rol = yeniRol
+    }
+  }
+
   return {
     state,
+    bolumGorebilirMi,
+    kategoriGorebilirMi,
+    kulupIzinleriKaydet,
+    uyeRolGuncelle,
     etkinlikTurleri,
     dokumanKlasorleri,
     duyuruKategorileri,

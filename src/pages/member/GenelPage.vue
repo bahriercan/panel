@@ -7,16 +7,21 @@ import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { tarih, renk } from '../../lib/format.js'
 
-const { state: authState, isAdmin } = useAuth()
+const { state: authState, isAdmin, canWrite } = useAuth()
 const {
   state: clubState,
   dokumanKlasorleri,
+  kategoriGorebilirMi,
   klasorBul,
   uyeBul,
   dokumanOlustur,
   dosyaIndirmeLinki,
   dokumanSil
 } = useClub()
+
+const izinliKlasorler = computed(() =>
+  dokumanKlasorleri.value.filter((k) => kategoriGorebilirMi('dokumanlar', 'dokuman_kategorileri', k.slug))
+)
 
 const seciliKlasor = ref('hepsi')
 const dokModal = ref(false)
@@ -82,7 +87,7 @@ function boyutFormatla(bytes) {
 
 <template>
   <PageHeader eyebrow="Üye alanı" title="Genel / Kulüp" description="Projelerden bağımsız kulüp dokümanları, şablonlar, notlar ve dosyalar.">
-    <template #actions>
+    <template v-if="canWrite" #actions>
       <button type="button" class="btn-primary" @click="modalAc">+ Doküman</button>
     </template>
   </PageHeader>
@@ -97,7 +102,7 @@ function boyutFormatla(bytes) {
         Tümü ({{ genelDokumanlar.length }})
       </button>
       <button
-        v-for="k in dokumanKlasorleri"
+        v-for="k in izinliKlasorler"
         :key="k.slug"
         type="button"
         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition"

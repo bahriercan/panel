@@ -3,12 +3,12 @@ import { ref, reactive, computed } from 'vue'
 import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import IssueDetailModal from '../../components/jira/IssueDetailModal.vue'
 import IssueCreateModal from '../../components/jira/IssueCreateModal.vue'
-import { useAuth } from '../../stores/auth.js'
+import { useAuth, rolEtiketi } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { useJira } from '../../stores/jira.js'
 import { saat, kisaTarih, basHarfler } from '../../lib/format.js'
 
-const { state, isAdmin } = useAuth()
+const { state, isAdmin, isClubMember, canWrite } = useAuth()
 const {
   state: clubState,
   turBul,
@@ -301,11 +301,28 @@ function tamTarihEtiket(isoStr) {
             <span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
           </div>
 
-          <div class="min-w-0">
-            <h1 class="font-display text-lg sm:text-[21px] font-bold text-[#13245B] truncate">
-              {{ selamlama }} {{ state.user?.ad_soyad }}
-            </h1>
-            <p class="text-sm text-slate-500 mt-0.5">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-lg sm:text-[21px] font-bold text-[#13245B] truncate">
+                {{ selamlama }} {{ state.user?.ad_soyad }}
+              </h1>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                :class="
+                  isClubMember
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : isAdmin
+                      ? 'bg-violet-50 text-violet-700 border-violet-200'
+                      : 'bg-blue-50 text-blue-800 border-blue-200'
+                "
+              >
+                {{ rolEtiketi(state.user?.rol) }}{{ isClubMember ? ' · Salt Okunur' : '' }}
+              </span>
+            </div>
+            <p v-if="isClubMember" class="text-sm text-slate-500 mt-0.5">
+              Kulüp üyesi olarak yalnızca yöneticinin izin verdiği bölüm ve dokümanları görüntüleyebilirsin.
+            </p>
+            <p v-else class="text-sm text-slate-500 mt-0.5">
               Bugün gündeminizde:
               <strong class="font-bold text-[#13245B]">{{ acikGorevler.length }} Açık Görev</strong>
               <span v-if="yaklasanEtkinlikler.length">
@@ -500,6 +517,7 @@ function tamTarihEtiket(isoStr) {
                     ></div>
                   </div>
                   <button
+                    v-if="canWrite"
                     type="button"
                     class="shrink-0 font-mono text-[11px] font-semibold text-[#9CC0FF] hover:text-white transition"
                     title="İlerlemeyi %25 artır"
@@ -507,6 +525,9 @@ function tamTarihEtiket(isoStr) {
                   >
                     %{{ aktifTeslim.ilerleme }} hazır
                   </button>
+                  <span v-else class="shrink-0 font-mono text-[11px] font-semibold text-[#9CC0FF]">
+                    %{{ aktifTeslim.ilerleme }} hazır
+                  </span>
                 </div>
               </div>
 
@@ -566,8 +587,8 @@ function tamTarihEtiket(isoStr) {
           </div>
         </section>
 
-        <!-- 2. Hızlı Görev & Çalışma Planlayıcı Kartı -->
-        <section class="card p-6 sm:p-7">
+        <!-- 2. Hızlı Görev & Çalışma Planlayıcı Kartı (yalnızca TEKNOFEST Takımı ve Admin) -->
+        <section v-if="canWrite" class="card p-6 sm:p-7">
           <div>
             <h2 class="font-display text-lg font-bold text-[#13245B]">Hızlı Görev Planla</h2>
             <p class="text-xs text-slate-500 mt-0.5">Çalışma alanı seç</p>

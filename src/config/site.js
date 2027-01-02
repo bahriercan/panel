@@ -8,13 +8,13 @@ export const site = {
 }
 
 export const memberNav = [
-  { to: '/', label: 'Üye Paneli', icon: 'user-plus' },
-  { to: '/gorevler', label: 'Görevler', icon: 'kanban' },
-  { to: '/projeler', label: 'Projeler', icon: 'network' },
-  { to: '/takvim', label: 'Takvim', icon: 'calendar' },
-  { to: '/envanter', label: 'Envanter', icon: 'box' },
-  { to: '/genel', label: 'Dokümanlar', icon: 'doc' },
-  { href: 'analiz/', label: 'Analiz', icon: 'book' }
+  { to: '/', label: 'Üye Paneli', icon: 'user-plus', perm: null },
+  { to: '/gorevler', label: 'Görevler', icon: 'kanban', perm: 'gorevler' },
+  { to: '/projeler', label: 'Projeler', icon: 'network', perm: 'projeler' },
+  { to: '/takvim', label: 'Takvim', icon: 'calendar', perm: 'takvim' },
+  { to: '/envanter', label: 'Envanter', icon: 'box', perm: 'envanter_butce' },
+  { to: '/genel', label: 'Dokümanlar', icon: 'doc', perm: 'dokumanlar' },
+  { href: 'analiz/', label: 'Analiz', icon: 'book', perm: 'analiz' }
 ]
 
 export const adminNav = [

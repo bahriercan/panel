@@ -7,7 +7,7 @@ import { useAuth } from '../../stores/auth.js'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, basHarfler } from '../../lib/format.js'
 
-const { state: authState, isAdmin } = useAuth()
+const { state: authState, isAdmin, canWrite } = useAuth()
 const {
   state: clubState,
   uyeBul,
@@ -174,13 +174,18 @@ async function butceKaydet() {
     description="Atölyedeki donanımları, kimde hangi malzemenin emanet olduğunu, sipariş ihtiyaçlarını ve kulüp bütçesini tek ekrandan takip et."
   >
     <template #actions>
-      <button v-if="sekme === 'envanter'" type="button" class="btn-primary" @click="envanterModalAc">
-        + Malzeme Ekle
-      </button>
-      <template v-else>
-        <button type="button" class="btn-outline" @click="butceModalAc('gelir')">+ Gelir / Sponsorluk</button>
-        <button type="button" class="btn-primary" @click="butceModalAc('gider')">+ Harcama Ekle</button>
+      <template v-if="canWrite">
+        <button v-if="sekme === 'envanter'" type="button" class="btn-primary" @click="envanterModalAc">
+          + Malzeme Ekle
+        </button>
+        <template v-else>
+          <button type="button" class="btn-outline" @click="butceModalAc('gelir')">+ Gelir / Sponsorluk</button>
+          <button type="button" class="btn-primary" @click="butceModalAc('gider')">+ Harcama Ekle</button>
+        </template>
       </template>
+      <span v-else class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+        Salt Okunur · Kulüp Üyesi
+      </span>
     </template>
   </PageHeader>
 

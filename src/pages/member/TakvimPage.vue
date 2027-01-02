@@ -9,7 +9,7 @@ import { useJira } from '../../stores/jira.js'
 import { gunAy, saat, tarih, renk } from '../../lib/format.js'
 import { icsIndir } from '../../lib/ics.js'
 
-const { state: authState, isAdmin } = useAuth()
+const { state: authState, isAdmin, canWrite } = useAuth()
 const {
   state: clubState,
   etkinlikTurleri,
@@ -155,7 +155,10 @@ async function karardanGorevAc(karar) {
         <DuotoneIcon name="download" class="w-4 h-4" />
         <span>Takvimi İndir (.ics)</span>
       </button>
-      <button type="button" class="btn-primary" @click="yeniAc">+ Etkinlik / Toplantı</button>
+      <button v-if="canWrite" type="button" class="btn-primary" @click="yeniAc">+ Etkinlik / Toplantı</button>
+      <span v-else class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+        Salt Okunur · Kulüp Üyesi
+      </span>
     </template>
   </PageHeader>
 

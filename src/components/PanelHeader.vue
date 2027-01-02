@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { site, memberNav, adminNav } from '../config/site.js'
-import { useAuth } from '../stores/auth.js'
+import { useAuth, rolEtiketi } from '../stores/auth.js'
 import { useClub } from '../stores/club.js'
 import { useJira } from '../stores/jira.js'
 import { kisaTarih, saat } from '../lib/format.js'
@@ -14,6 +14,7 @@ const emit = defineEmits(['open-search'])
 const { state, isAdmin, logout } = useAuth()
 const {
   state: clubState,
+  bolumGorebilirMi,
   uyeBul,
   sifirla: clubSifirla,
   bildirimOkunduIsaretle,
@@ -21,6 +22,10 @@ const {
   jsonYedekIndir
 } = useClub()
 const { state: jiraState, geciktiMi, tamamlandiMi } = useJira()
+
+const gorunurMenu = computed(() =>
+  memberNav.filter((item) => !item.perm || bolumGorebilirMi(item.perm))
+)
 
 const route = useRoute()
 const router = useRouter()
@@ -131,7 +136,7 @@ async function doLogout() {
 
       <!-- Orta: Çift tonlu ikonlu yatay sekme menüsü -->
       <nav class="hidden xl:flex items-center gap-1" aria-label="Panel menüsü">
-        <template v-for="item in memberNav" :key="item.label">
+        <template v-for="item in gorunurMenu" :key="item.label">
           <RouterLink
             v-if="item.to"
             :to="item.to"
@@ -318,7 +323,7 @@ async function doLogout() {
           >
             <div class="px-3 py-2 border-b border-slate-100 mb-1">
               <div class="font-display font-bold text-[#13245B] truncate">{{ state.user.ad_soyad }}</div>
-              <div class="text-xs text-slate-400 font-mono">@{{ state.user.kullanici_adi }} · {{ isAdmin ? 'Admin' : 'Üye' }}</div>
+              <div class="text-xs text-slate-400 font-mono">@{{ state.user.kullanici_adi }} · {{ rolEtiketi(state.user.rol) }}</div>
             </div>
 
             <RouterLink to="/profil" class="block px-3 py-2 rounded-md hover:bg-[#EEF2F7] text-[#13245B] font-medium">
@@ -383,7 +388,7 @@ async function doLogout() {
     <!-- Mobil / Tablet menü -->
     <nav v-if="mobileOpen" class="xl:hidden border-t border-white/10 bg-[#0F1E4D]">
       <div class="container-page py-3 flex flex-col gap-1 text-sm">
-        <template v-for="item in memberNav" :key="item.label">
+        <template v-for="item in gorunurMenu" :key="item.label">
           <RouterLink
             v-if="item.to"
             :to="item.to"

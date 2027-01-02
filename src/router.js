@@ -12,6 +12,7 @@ const routes = [
   { path: '/takvim', component: () => import('./pages/member/TakvimPage.vue'), meta: { auth: true, perm: 'takvim' } },
   { path: '/envanter', component: () => import('./pages/member/EnvanterButcePage.vue'), meta: { auth: true, perm: 'envanter_butce' } },
   { path: '/genel', component: () => import('./pages/member/GenelPage.vue'), meta: { auth: true, perm: 'dokumanlar' } },
+  { path: '/kilavuz', component: () => import('./pages/member/KilavuzPage.vue'), meta: { auth: true } },
   { path: '/profil', component: () => import('./pages/member/ProfilPage.vue'), meta: { auth: true } },
 
   // Yönetim

@@ -121,7 +121,7 @@ async function doLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-[#13245B] text-white shadow-[0_4px_18px_rgba(19,36,91,0.16)]">
+  <header class="sticky top-0 z-40 bg-[#13245B] text-white shadow-[0_4px_18px_rgba(19,36,91,0.16)] print:hidden">
     <div class="container-page h-[68px] flex items-center justify-between gap-3">
       <!-- Sol: Kulüp amblemi + isim -->
       <RouterLink to="/" class="flex items-center gap-3 shrink-0 group">
@@ -175,6 +175,18 @@ async function doLogout() {
           <span class="hidden md:inline text-white/75">Ara…</span>
           <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-white/80">⌘K</kbd>
         </button>
+
+        <!-- Kullanım Kılavuzu kısayolu -->
+        <RouterLink
+          v-if="state.user"
+          to="/kilavuz"
+          aria-label="Kullanım Kılavuzu"
+          title="Panel Kullanım Kılavuzu"
+          class="p-2 rounded-[8px] transition"
+          :class="isActiveRoute('/kilavuz') ? 'bg-[#5A81DB] text-white' : 'text-white/90 hover:text-white hover:bg-white/10'"
+        >
+          <DuotoneIcon name="help" class="w-4 h-4" />
+        </RouterLink>
 
         <!-- Bildirim Zili & Aktivite Akışı -->
         <div v-if="state.user" class="relative">
@@ -328,6 +340,9 @@ async function doLogout() {
 
             <RouterLink to="/profil" class="block px-3 py-2 rounded-md hover:bg-[#EEF2F7] text-[#13245B] font-medium">
               Profil &amp; Şifre
+            </RouterLink>
+            <RouterLink to="/kilavuz" class="block px-3 py-2 rounded-md hover:bg-[#EEF2F7] text-[#13245B] font-medium">
+              Kullanım Kılavuzu
             </RouterLink>
             <a
               :href="site.vitrinUrl"

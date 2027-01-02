@@ -283,6 +283,13 @@ defineProps({
       <path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15" />
     </template>
 
+    <!-- Yardım / Kullanım Kılavuzu -->
+    <template v-else-if="name === 'help'">
+      <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18" />
+      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.1 1.1c0 1.8-2.5 2.2-2.5 3.6" />
+      <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+    </template>
+
     <!-- Kontroller: Kapat & Yön Okları -->
     <template v-else-if="name === 'close'">
       <line x1="18" y1="6" x2="6" y2="18" />

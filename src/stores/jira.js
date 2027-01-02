@@ -114,7 +114,14 @@ export function useJira() {
       state.sprintler = (sprints || []).map((s) => ({ ...s, proje: s.project_id }))
       state.epicler = (epics || []).map((e) => ({ ...e, proje: e.project_id }))
 
-      const subList = subtasks || []
+      const subList = (subtasks || []).map((sg) => ({
+        ...sg,
+        sorumlular: Array.isArray(sg.sorumlular)
+          ? sg.sorumlular
+          : sg.sorumlu
+            ? [sg.sorumlu]
+            : []
+      }))
       const comList = (comments || []).map((c) => ({ ...c, tarih: c.created_at }))
 
       state.gorevler = (issues || []).map((row) =>
@@ -205,20 +212,22 @@ export function useJira() {
     return (
       code === '42703' ||
       code === 'PGRST204' ||
-      (msg.includes('sorumlu') && (msg.includes('column') || msg.includes('schema cache')))
+      ((msg.includes('sorumlular') || msg.includes('sorumlu')) &&
+        (msg.includes('column') || msg.includes('schema cache')))
     )
   }
 
-  async function altGorevEkle(gorevId, baslik, sorumlu = null) {
+  async function altGorevEkle(gorevId, baslik, sorumlular = []) {
     const g = gorevBul(gorevId)
     if (!g || !baslik.trim()) return
+    const temiz = [...new Set((Array.isArray(sorumlular) ? sorumlular : [sorumlular]).filter(Boolean))]
     const payload = {
       issue_id: gorevId,
       baslik: baslik.trim(),
       tamam: false,
       sira: g.alt_gorevler.length
     }
-    if (sorumlu) payload.sorumlu = sorumlu
+    if (temiz.length) payload.sorumlular = temiz
 
     const { data, error } = await supabase
       .from('issue_subtasks')
@@ -227,34 +236,39 @@ export function useJira() {
       .single()
 
     if (error) {
-      if (sorumlu && altGorevKolonEksikMi(error)) {
+      if (temiz.length && altGorevKolonEksikMi(error)) {
         throw new Error(
-          'Alt göreve kişi etiketlemek için önce 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+          'Alt göreve kişi etiketlemek için önce güncel 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
         )
       }
       throw new Error(error.message)
     }
-    if (data) g.alt_gorevler.push(data)
+    if (data) {
+      g.alt_gorevler.push({
+        ...data,
+        sorumlular: Array.isArray(data.sorumlular) ? data.sorumlular : temiz
+      })
+    }
   }
 
-  async function altGorevSorumluGuncelle(gorevId, altId, sorumluId) {
+  async function altGorevSorumlularGuncelle(gorevId, altId, sorumlular = []) {
     const g = gorevBul(gorevId)
     const sg = g?.alt_gorevler.find((x) => x.id === altId)
     if (!sg) return
-    const eski = sg.sorumlu || null
-    const yeni = sorumluId || null
-    sg.sorumlu = yeni
+    const eski = Array.isArray(sg.sorumlular) ? [...sg.sorumlular] : []
+    const yeni = [...new Set((Array.isArray(sorumlular) ? sorumlular : []).filter(Boolean))]
+    sg.sorumlular = yeni
 
     const { error } = await supabase
       .from('issue_subtasks')
-      .update({ sorumlu: yeni })
+      .update({ sorumlular: yeni })
       .eq('id', altId)
 
     if (error) {
-      sg.sorumlu = eski
+      sg.sorumlular = eski
       if (altGorevKolonEksikMi(error)) {
         throw new Error(
-          'Alt göreve kişi etiketlemek için önce 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
+          'Alt göreve kişi etiketlemek için önce güncel 004_subtask_assignee.sql dosyasını Supabase SQL Editor içinde çalıştırın.'
         )
       }
       throw new Error(error.message)
@@ -457,7 +471,7 @@ export function useJira() {
     gorevTasi,
     gorevSil,
     altGorevEkle,
-    altGorevSorumluGuncelle,
+    altGorevSorumlularGuncelle,
     altGorevDegistir,
     altGorevSil,
     yorumEkle,

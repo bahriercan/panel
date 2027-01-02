@@ -25,7 +25,7 @@ const {
   gorevGuncelle,
   gorevSil,
   altGorevEkle,
-  altGorevSorumluGuncelle,
+  altGorevSorumlularGuncelle,
   altGorevDegistir,
   altGorevSil,
   yorumEkle
@@ -37,7 +37,7 @@ const gorev = computed(() => (props.gorevId ? gorevBul(props.gorevId) : null))
 const aktifUyeler = computed(() => uyeler.value.filter((u) => u.aktif))
 
 const yeniAltGorev = ref('')
-const yeniAltSorumlu = ref('')
+const yeniAltSorumlular = ref([])
 const altGorevHata = ref('')
 const altGorevEkleniyor = ref(false)
 const altGorevInputRef = ref(null)
@@ -45,6 +45,10 @@ const mentionSeciliIndeks = ref(0)
 const yeniYorum = ref('')
 const yeniEtiket = ref('')
 const silOnay = ref(false)
+
+const kalanYeniAltUyeler = computed(() =>
+  aktifUyeler.value.filter((u) => !yeniAltSorumlular.value.includes(u.id))
+)
 
 const mentionEslesme = computed(() => {
   const metin = yeniAltGorev.value || ''
@@ -59,7 +63,7 @@ const mentionEslesme = computed(() => {
 const mentionOnerileri = computed(() => {
   if (!mentionEslesme.value) return []
   const q = mentionEslesme.value.sorgu
-  return aktifUyeler.value
+  return kalanYeniAltUyeler.value
     .filter((u) => {
       if (!q) return true
       const ad = (u.ad_soyad || '').toLocaleLowerCase('tr-TR')
@@ -69,8 +73,17 @@ const mentionOnerileri = computed(() => {
     .slice(0, 6)
 })
 
+function yeniAltSorumluEkle(uyeId) {
+  if (!uyeId || yeniAltSorumlular.value.includes(uyeId)) return
+  yeniAltSorumlular.value = [...yeniAltSorumlular.value, uyeId]
+}
+
+function yeniAltSorumluKaldir(uyeId) {
+  yeniAltSorumlular.value = yeniAltSorumlular.value.filter((id) => id !== uyeId)
+}
+
 function mentionSec(uye) {
-  yeniAltSorumlu.value = uye.id
+  yeniAltSorumluEkle(uye.id)
   yeniAltGorev.value = yeniAltGorev.value.replace(/(?:^|\s)@[^\s@]*$/, (m) => (m.startsWith(' ') ? ' ' : ''))
   mentionSeciliIndeks.value = 0
   altGorevInputRef.value?.focus()
@@ -113,14 +126,19 @@ const altGorevIlerleme = computed(() => {
   return Math.round((tamam / liste.length) * 100)
 })
 
+function altGorevKalanUyeler(sg) {
+  const mevcut = Array.isArray(sg.sorumlular) ? sg.sorumlular : []
+  return aktifUyeler.value.filter((u) => !mevcut.includes(u.id))
+}
+
 async function altEkle() {
   if (!gorev.value || !yeniAltGorev.value.trim() || altGorevEkleniyor.value) return
   altGorevHata.value = ''
   altGorevEkleniyor.value = true
   try {
-    await altGorevEkle(gorev.value.id, yeniAltGorev.value, yeniAltSorumlu.value || null)
+    await altGorevEkle(gorev.value.id, yeniAltGorev.value, yeniAltSorumlular.value)
     yeniAltGorev.value = ''
-    yeniAltSorumlu.value = ''
+    yeniAltSorumlular.value = []
     mentionSeciliIndeks.value = 0
   } catch (err) {
     altGorevHata.value = err instanceof Error ? err.message : 'Alt görev eklenemedi.'
@@ -129,11 +147,28 @@ async function altEkle() {
   }
 }
 
-async function altSorumluDegistir(altId, sorumluId) {
+async function altSorumluEkle(sg, uyeId) {
+  if (!gorev.value || !uyeId) return
+  altGorevHata.value = ''
+  const mevcut = Array.isArray(sg.sorumlular) ? sg.sorumlular : []
+  if (mevcut.includes(uyeId)) return
+  try {
+    await altGorevSorumlularGuncelle(gorev.value.id, sg.id, [...mevcut, uyeId])
+  } catch (err) {
+    altGorevHata.value = err instanceof Error ? err.message : 'Alt görev sorumlusu güncellenemedi.'
+  }
+}
+
+async function altSorumluKaldir(sg, uyeId) {
   if (!gorev.value) return
   altGorevHata.value = ''
+  const mevcut = Array.isArray(sg.sorumlular) ? sg.sorumlular : []
   try {
-    await altGorevSorumluGuncelle(gorev.value.id, altId, sorumluId || null)
+    await altGorevSorumlularGuncelle(
+      gorev.value.id,
+      sg.id,
+      mevcut.filter((id) => id !== uyeId)
+    )
   } catch (err) {
     altGorevHata.value = err instanceof Error ? err.message : 'Alt görev sorumlusu güncellenemedi.'
   }
@@ -277,50 +312,61 @@ function silVeKapat() {
               <div
                 v-for="sg in gorev.alt_gorevler"
                 :key="sg.id"
-                class="flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/60"
+                class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2"
               >
-                <input
-                  type="checkbox"
-                  :checked="sg.tamam"
-                  class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
-                  @change="altGorevDegistir(gorev.id, sg.id)"
-                />
-                <span class="text-sm flex-1 min-w-0 break-words" :class="sg.tamam ? 'line-through text-slate-400' : 'text-navy'">
-                  {{ sg.baslik }}
-                </span>
-
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                  <span
-                    v-if="sg.sorumlu && uyeBul(sg.sorumlu)"
-                    class="w-5 h-5 rounded-full bg-navy text-white text-[9px] font-bold grid place-items-center shrink-0"
-                    :title="uyeBul(sg.sorumlu).ad_soyad"
-                  >
-                    {{ basHarfler(uyeBul(sg.sorumlu).ad_soyad) }}
+                <div class="flex items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    :checked="sg.tamam"
+                    class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                    @change="altGorevDegistir(gorev.id, sg.id)"
+                  />
+                  <span class="text-sm flex-1 min-w-0 break-words" :class="sg.tamam ? 'line-through text-slate-400' : 'text-navy'">
+                    {{ sg.baslik }}
                   </span>
-                  <select
-                    :value="sg.sorumlu || ''"
-                    class="text-[11px] font-medium rounded-full px-2 py-0.5 border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 max-w-[140px] truncate cursor-pointer"
-                    :class="
-                      sg.sorumlu && uyeBul(sg.sorumlu)
-                        ? 'bg-blue-50 text-blue-800 border-blue-200'
-                        : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
-                    "
-                    aria-label="Alt görev sorumlusu"
-                    @change="altSorumluDegistir(sg.id, $event.target.value)"
-                  >
-                    <option value="">Kişi etiketle</option>
-                    <option v-for="u in aktifUyeler" :key="u.id" :value="u.id">
-                      @{{ u.ad_soyad }}
-                    </option>
-                  </select>
                   <button
                     type="button"
-                    class="text-slate-400 hover:text-rose-600 p-1 rounded shrink-0"
+                    class="text-slate-400 hover:text-rose-600 p-0.5 rounded shrink-0"
                     title="Alt görevi kaldır"
                     @click="altGorevSil(gorev.id, sg.id)"
                   >
                     <DuotoneIcon name="close" class="w-3.5 h-3.5" />
                   </button>
+                </div>
+
+                <!-- Etiketlenen kişiler + yeni kişi ekleme -->
+                <div class="pl-6 flex flex-wrap items-center gap-1.5">
+                  <span
+                    v-for="uid in sg.sorumlular || []"
+                    :key="uid"
+                    class="inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-medium"
+                  >
+                    <span class="w-4 h-4 rounded-full bg-navy text-white text-[8px] font-bold grid place-items-center shrink-0">
+                      {{ basHarfler(uyeBul(uid)?.ad_soyad || 'Ü') }}
+                    </span>
+                    <span>@{{ uyeBul(uid)?.ad_soyad || 'Üye' }}</span>
+                    <button
+                      type="button"
+                      class="text-blue-400 hover:text-rose-600 transition ml-0.5"
+                      title="Kişiyi kaldır"
+                      @click="altSorumluKaldir(sg, uid)"
+                    >
+                      ×
+                    </button>
+                  </span>
+
+                  <select
+                    v-if="altGorevKalanUyeler(sg).length"
+                    value=""
+                    class="text-[11px] font-medium rounded-full px-2 py-0.5 border border-dashed border-slate-300 bg-white text-slate-500 hover:border-blue-400 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer transition"
+                    aria-label="Alt göreve kişi ekle"
+                    @change="altSorumluEkle(sg, $event.target.value); $event.target.value = ''"
+                  >
+                    <option value="">+ Kişi etiketle</option>
+                    <option v-for="u in altGorevKalanUyeler(sg)" :key="u.id" :value="u.id">
+                      @{{ u.ad_soyad }}
+                    </option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -332,7 +378,7 @@ function silVeKapat() {
                     ref="altGorevInputRef"
                     v-model="yeniAltGorev"
                     class="input !py-1.5 w-full"
-                    placeholder="+ Alt görev ekle... (@kişi yazarak etiketle)"
+                    placeholder="+ Alt görev ekle... (@kişi yazarak birden fazla kişi etiketle)"
                     @keydown="altGorevTus"
                   />
 
@@ -362,13 +408,14 @@ function silVeKapat() {
                 </div>
 
                 <select
-                  v-model="yeniAltSorumlu"
+                  v-if="kalanYeniAltUyeler.length"
+                  value=""
                   class="input !py-1.5 !text-xs sm:w-44 shrink-0"
-                  :class="yeniAltSorumlu ? '!bg-blue-50 !border-blue-200 !text-blue-800 font-medium' : ''"
-                  aria-label="Yeni alt görev sorumlusu"
+                  aria-label="Yeni alt göreve kişi ekle"
+                  @change="yeniAltSorumluEkle($event.target.value); $event.target.value = ''"
                 >
-                  <option value="">Kişi etiketle...</option>
-                  <option v-for="u in aktifUyeler" :key="u.id" :value="u.id">
+                  <option value="">+ Kişi etiketle...</option>
+                  <option v-for="u in kalanYeniAltUyeler" :key="u.id" :value="u.id">
                     @{{ u.ad_soyad }}
                   </option>
                 </select>
@@ -380,6 +427,29 @@ function silVeKapat() {
                 >
                   {{ altGorevEkleniyor ? '...' : 'Ekle' }}
                 </button>
+              </div>
+
+              <!-- Yeni alt görev için seçilen kişiler -->
+              <div v-if="yeniAltSorumlular.length" class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">Etiketlenenler:</span>
+                <span
+                  v-for="uid in yeniAltSorumlular"
+                  :key="uid"
+                  class="inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-medium"
+                >
+                  <span class="w-4 h-4 rounded-full bg-navy text-white text-[8px] font-bold grid place-items-center shrink-0">
+                    {{ basHarfler(uyeBul(uid)?.ad_soyad || 'Ü') }}
+                  </span>
+                  <span>@{{ uyeBul(uid)?.ad_soyad || 'Üye' }}</span>
+                  <button
+                    type="button"
+                    class="text-blue-400 hover:text-rose-600 transition ml-0.5"
+                    title="Kaldır"
+                    @click="yeniAltSorumluKaldir(uid)"
+                  >
+                    ×
+                  </button>
+                </span>
               </div>
 
               <div

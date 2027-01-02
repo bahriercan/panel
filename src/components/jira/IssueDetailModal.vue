@@ -470,7 +470,7 @@ function silVeKapat() {
             <label class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Başlık</label>
               <textarea
                 :value="gorev.baslik"
-                rows="2"
+                rows="3"
                 :disabled="!canWrite"
                 class="mt-1 w-full font-display text-lg sm:text-xl font-bold text-navy bg-transparent border border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1.5 -mx-2.5 focus:outline-none transition resize-none leading-snug disabled:hover:border-transparent"
                 @change="canWrite && gorevGuncelle(gorev.id, { baslik: $event.target.value })"

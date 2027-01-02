@@ -460,9 +460,27 @@ export function useJira() {
     yazmaYetkiKontrol()
     const g = gorevBul(gorevId)
     if (!g) return
+    const silinen = g.yorumlar.find((y) => y.id === yorumId)
     const { error } = await supabase.from('issue_comments').delete().eq('id', yorumId)
     if (error) throw new Error(error.message)
     g.yorumlar = g.yorumlar.filter((y) => y.id !== yorumId)
+
+    // Eğer silinen paylaşım bir alt göreve bağlıysa ve yazarın o alt görevde başka paylaşımı kalmadıysa teslim onayını geri al
+    if (silinen?.subtask_id && silinen?.yazar) {
+      const baskaVarMi = g.yorumlar.some(
+        (y) => y.subtask_id === silinen.subtask_id && y.yazar === silinen.yazar
+      )
+      if (!baskaVarMi) {
+        const sg = g.alt_gorevler.find((x) => x.id === silinen.subtask_id)
+        if (sg && (sg.tamamlayanlar || []).includes(silinen.yazar)) {
+          try {
+            await altGorevKisiTamamDegistir(gorevId, silinen.subtask_id, silinen.yazar, false)
+          } catch {
+            // Sessizce devam et
+          }
+        }
+      }
+    }
   }
 
   async function gorevDosyaIndirmeLinki(storagePath) {

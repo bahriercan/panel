@@ -5,7 +5,6 @@ import EmptyState from '../../components/EmptyState.vue'
 import DuotoneIcon from '../../components/DuotoneIcon.vue'
 import { useClub } from '../../stores/club.js'
 import { kisaTarih, renk } from '../../lib/format.js'
-import { whatsappAc, duyuruWhatsappMetni } from '../../lib/whatsapp.js'
 
 const {
   state: clubState,
@@ -74,15 +73,6 @@ function duyuruDuzenleBaslat(d) {
   yeniDuyuru.baglanti_url = baglanti.url
   yeniDuyuru.baglanti_etiket = baglanti.etiket
   duyuruHata.value = ''
-}
-
-function duyuruWhatsappPaylas(d) {
-  const baglanti = duyuruBaglantiCoz(d.icerik_md)
-  const metin = duyuruWhatsappMetni(d, {
-    kategoriAd: duyuruKategoriBul(d.kategori_slug)?.ad || 'Duyuru',
-    baglantiUrl: baglanti.url
-  })
-  whatsappAc(metin)
 }
 
 function instagramLinkiDoldur() {
@@ -388,15 +378,6 @@ async function ayarlariKaydet() {
               </a>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                class="px-2.5 py-1 rounded-md text-xs font-semibold text-emerald-700 hover:bg-emerald-50 inline-flex items-center gap-1"
-                title="Bu duyuruyu WhatsApp grubunda paylaş"
-                @click="duyuruWhatsappPaylas(d)"
-              >
-                <DuotoneIcon name="whatsapp" class="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </button>
               <button
                 type="button"
                 class="px-2.5 py-1 rounded-md text-xs font-semibold text-blue-700 hover:bg-blue-50"

@@ -898,12 +898,29 @@ export function useClub() {
     }
   }
 
+  async function uyeDurumGuncelle(userId, aktif) {
+    if (!isAdmin.value) throw new Error('Bu işlem için Admin yetkisi gerekiyor.')
+    try {
+      await uyeYonetimCagir({ action: 'set_active', user_id: userId, aktif })
+    } catch {
+      // Edge Function hata verirse doğrudan profiles.aktif güncelle (RLS + giriş anında engeller)
+      const { error } = await supabase
+        .from('profiles')
+        .update({ aktif })
+        .eq('id', userId)
+      if (error) throw new Error(error.message)
+      const u = state.uyeler.find((x) => x.id === userId)
+      if (u) u.aktif = aktif
+    }
+  }
+
   return {
     state,
     bolumGorebilirMi,
     kategoriGorebilirMi,
     kulupIzinleriKaydet,
     uyeRolGuncelle,
+    uyeDurumGuncelle,
     etkinlikTurleri,
     dokumanKlasorleri,
     duyuruKategorileri,

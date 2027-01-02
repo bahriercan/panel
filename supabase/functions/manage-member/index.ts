@@ -181,7 +181,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-        ban_duration: aktif ? 'none' : '876000h'
+        ban_duration: aktif ? 'none' : '87600h'
       })
       if (banErr) return jsonResponse({ error: banErr.message }, 400)
 

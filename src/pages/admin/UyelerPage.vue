@@ -12,6 +12,7 @@ const {
   etkinlikTurleri,
   uyeYonetimCagir,
   uyeRolGuncelle,
+  uyeDurumGuncelle,
   kulupIzinleriKaydet
 } = useClub()
 const { state: authState } = useAuth()
@@ -145,11 +146,7 @@ async function uyeOlustur() {
 async function durumDegistir(u) {
   sayfaHata.value = ''
   try {
-    await uyeYonetimCagir({
-      action: 'set_active',
-      user_id: u.id,
-      aktif: !u.aktif
-    })
+    await uyeDurumGuncelle(u.id, !u.aktif)
   } catch (e) {
     sayfaHata.value = e.message
   }

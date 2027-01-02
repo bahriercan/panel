@@ -423,13 +423,29 @@ export function useClub() {
     state.kategoriler = state.kategoriler.filter((k) => k.id !== id)
   }
 
+  function duyuruBaglantiKodla(url, etiket = '') {
+    const ham = (url || '').trim()
+    if (!ham) return ''
+    if (/^(javascript|data|vbscript):/i.test(ham)) {
+      throw new Error('Geçersiz bağlantı adresi.')
+    }
+    const temizUrl = /^(https?:\/\/|mailto:|\/)/i.test(ham) ? ham : `https://${ham}`
+    const temizEtiket = (etiket || '').trim()
+    if (temizEtiket) {
+      return JSON.stringify({ url: temizUrl, etiket: temizEtiket })
+    }
+    return temizUrl
+  }
+
   async function duyuruEkle(veri) {
+    const icerikMd = duyuruBaglantiKodla(veri.baglanti_url, veri.baglanti_etiket)
     const { data, error } = await supabase
       .from('announcements')
       .insert({
         kategori_slug: veri.kategori || 'duyuru',
         baslik: veri.baslik.trim(),
         ozet: (veri.ozet || '').trim(),
+        icerik_md: icerikMd,
         tarih: veri.tarih || new Date().toISOString().slice(0, 10),
         public: true,
         yazar: authState.user?.id || null
@@ -438,6 +454,25 @@ export function useClub() {
       .single()
     if (error) throw new Error(error.message)
     state.duyurular.unshift(data)
+  }
+
+  async function duyuruGuncelle(id, veri) {
+    const icerikMd = duyuruBaglantiKodla(veri.baglanti_url, veri.baglanti_etiket)
+    const { data, error } = await supabase
+      .from('announcements')
+      .update({
+        kategori_slug: veri.kategori || 'duyuru',
+        baslik: veri.baslik.trim(),
+        ozet: (veri.ozet || '').trim(),
+        icerik_md: icerikMd,
+        tarih: veri.tarih || new Date().toISOString().slice(0, 10)
+      })
+      .eq('id', id)
+      .select('*')
+      .single()
+    if (error) throw new Error(error.message)
+    const idx = state.duyurular.findIndex((d) => d.id === id)
+    if (idx !== -1) state.duyurular[idx] = data
   }
 
   async function duyuruSil(id) {
@@ -790,6 +825,7 @@ export function useClub() {
     kategoriEkle,
     kategoriSil,
     duyuruEkle,
+    duyuruGuncelle,
     duyuruSil,
     galeriFotografYukle,
     galeriSil,

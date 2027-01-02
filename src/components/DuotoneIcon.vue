@@ -277,6 +277,12 @@ defineProps({
       <path d="M4.6 10a8 8 0 1 1-.6 4" />
     </template>
 
+    <!-- Harici Bağlantı -->
+    <template v-else-if="name === 'link'">
+      <path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15" />
+    </template>
+
     <!-- Kontroller: Kapat & Yön Okları -->
     <template v-else-if="name === 'close'">
       <line x1="18" y1="6" x2="6" y2="18" />

@@ -465,7 +465,7 @@ function silVeKapat() {
       <!-- Gövde: 2 sütun -->
       <div class="flex-1 overflow-y-auto grid lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
         <!-- Sol ana içerik -->
-        <div class="lg:col-span-8 p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 min-w-0 p-4 sm:p-6 space-y-5">
           <div>
             <label class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Başlık</label>
               <textarea
@@ -1032,7 +1032,7 @@ function silVeKapat() {
         </div>
 
         <!-- Sağ özellikler paneli -->
-        <div class="lg:col-span-4 p-5 bg-slate-50/50 space-y-4 text-xs">
+        <div class="lg:col-span-4 min-w-0 p-4 sm:p-5 bg-slate-50/50 space-y-4 text-xs">
           <div
             v-if="!canWrite"
             class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800"

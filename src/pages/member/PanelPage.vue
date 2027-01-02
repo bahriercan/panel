@@ -288,10 +288,10 @@ function tamTarihEtiket(isoStr) {
 </script>
 
 <template>
-  <div class="container-page py-7">
-    <div class="grid gap-6 lg:grid-cols-12 items-start">
+  <div class="container-page py-5 sm:py-7">
+    <div class="grid gap-5 sm:gap-6 lg:grid-cols-12 items-start">
       <!-- SOL SÜTUN (8 birim) -->
-      <div class="lg:col-span-8 space-y-6">
+      <div class="lg:col-span-8 min-w-0 space-y-5 sm:space-y-6">
         <!-- 1. Karşılama Kartı -->
         <section class="card px-6 sm:px-7 py-5 flex items-center gap-4 sm:gap-5">
           <div class="relative shrink-0">
@@ -384,15 +384,15 @@ function tamTarihEtiket(isoStr) {
                     · {{ item.teslimSayisi }}/{{ item.toplamKisi }} ekip teslimi
                   </span>
                 </div>
-                <div class="font-display font-semibold text-sm text-[#13245B] leading-snug">
+                <div class="font-display font-semibold text-sm text-[#13245B] leading-snug break-words">
                   {{ item.altBaslik }}
                 </div>
-                <div class="text-xs text-slate-500 truncate">{{ item.gorevBaslik }}</div>
+                <div class="text-xs text-slate-500 line-clamp-2 break-words">{{ item.gorevBaslik }}</div>
               </div>
 
               <button
                 type="button"
-                class="shrink-0 px-3.5 py-2 rounded-[8px] text-xs font-semibold transition"
+                class="w-full sm:w-auto shrink-0 px-3.5 py-2 rounded-[8px] text-xs font-semibold transition text-center"
                 :class="
                   item.teslimEtti
                     ? 'bg-white border border-slate-200 text-[#13245B] hover:bg-slate-50'
@@ -685,10 +685,10 @@ function tamTarihEtiket(isoStr) {
         </section>
 
         <!-- 3. Alt İkili Kartlar -->
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid gap-5 sm:gap-6 sm:grid-cols-2">
           <!-- Sol Alt: Açık Görevler -->
-          <section class="card p-6 flex flex-col justify-between">
-            <div>
+          <section class="card min-w-0 p-5 sm:p-6 flex flex-col justify-between">
+            <div class="min-w-0">
               <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
                 <h2 class="font-display font-bold text-[#13245B]">Açık Görevler</h2>
                 <RouterLink to="/gorevler" class="text-xs font-semibold text-[#5A81DB] hover:underline">
@@ -701,12 +701,12 @@ function tamTarihEtiket(isoStr) {
                   v-for="g in oneCikanGorevler"
                   :key="g.id"
                   type="button"
-                  class="w-full py-3.5 flex items-center justify-between gap-3 text-left group"
+                  class="w-full min-w-0 py-3.5 flex items-center justify-between gap-3 text-left group"
                   @click="seciliGorevId = g.id"
                 >
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <div class="text-xs text-slate-400 truncate">{{ g.kod }} · {{ projeEtiketi(g.proje) }}:</div>
-                    <div class="mt-1 text-sm font-bold text-[#13245B] group-hover:text-[#5A81DB] truncate transition">
+                    <div class="mt-1 text-sm font-bold text-[#13245B] group-hover:text-[#5A81DB] line-clamp-2 break-words transition">
                       {{ g.baslik }}
                     </div>
                   </div>
@@ -745,7 +745,7 @@ function tamTarihEtiket(isoStr) {
           </section>
 
           <!-- Sağ Alt: Son Doküman & TEKNOFEST Rehberi -->
-          <section class="card p-6 flex flex-col justify-between">
+          <section class="card min-w-0 p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <h2 class="font-display font-bold text-[#13245B] pb-3.5 border-b border-slate-100">
                 {{ sonDokuman ? 'Son Paylaşılan Doküman' : 'TEKNOFEST El Kitabı' }}
@@ -780,7 +780,7 @@ function tamTarihEtiket(isoStr) {
       </div>
 
       <!-- SAĞ SÜTUN: Yaklaşan Toplantılar & Zaman Çizelgesi (4 birim) -->
-      <aside class="lg:col-span-4 card p-6 sm:p-7 space-y-5">
+      <aside class="lg:col-span-4 min-w-0 card p-5 sm:p-7 space-y-5">
         <h2 class="font-display text-lg font-bold text-[#13245B]">Yaklaşan Toplantılar</h2>
 
         <!-- Büyük Tarih Gösterimi + Bugün Butonu -->

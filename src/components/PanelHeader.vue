@@ -124,12 +124,12 @@ async function doLogout() {
   <header class="sticky top-0 z-40 bg-[#13245B] text-white shadow-[0_4px_18px_rgba(19,36,91,0.16)] print:hidden">
     <div class="container-page h-[68px] flex items-center justify-between gap-3">
       <!-- Sol: Kulüp amblemi + isim -->
-      <RouterLink to="/" class="flex items-center gap-3 shrink-0 group">
+      <RouterLink to="/" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink group">
         <ClubLogo
           variant="header"
-          size-class="h-[42px] w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(90,129,219,0.26)] transition-transform duration-200 group-hover:scale-105"
+          size-class="h-[36px] sm:h-[42px] w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(90,129,219,0.26)] transition-transform duration-200 group-hover:scale-105"
         />
-        <span class="font-display font-bold text-white tracking-tight text-sm sm:text-[16px] hidden sm:inline">
+        <span class="font-display font-bold text-white tracking-tight text-sm sm:text-[16px] truncate">
           {{ clubState.ayarlar.kulupAdi || site.kulupAdi }}
         </span>
       </RouterLink>
@@ -208,7 +208,7 @@ async function doLogout() {
 
           <div
             v-if="bellOpen"
-            class="absolute right-0 mt-2 w-80 sm:w-96 rounded-[10px] bg-white text-[#13245B] border border-[#E2E9F3] shadow-[0_14px_36px_rgba(19,36,91,0.16)] overflow-hidden z-50"
+            class="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[74px] sm:top-auto sm:mt-2 sm:w-96 rounded-[10px] bg-white text-[#13245B] border border-[#E2E9F3] shadow-[0_14px_36px_rgba(19,36,91,0.16)] overflow-hidden z-50"
           >
             <div class="px-3.5 py-2.5 bg-[#F8FAFE] border-b border-slate-100 flex items-center justify-between gap-2">
               <div class="inline-flex rounded-md bg-[#EEF2F7] p-0.5 text-xs font-semibold">

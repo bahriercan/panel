@@ -50,9 +50,9 @@ async function hizliCikis() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-[#EEF2F7]">
+  <div class="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#EEF2F7]">
     <PanelHeader v-if="isLoggedIn" @open-search="aramaAcik = true" />
-    <main class="flex-1 flex flex-col">
+    <main class="flex-1 flex flex-col w-full min-w-0">
       <div v-if="isLoggedIn && (clubState.yukleniyor || jiraState.yukleniyor || clubState.hata || jiraState.hata)" class="container-page pt-6">
         <div
           v-if="clubState.yukleniyor || jiraState.yukleniyor"
